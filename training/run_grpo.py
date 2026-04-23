@@ -1,0 +1,197 @@
+import argparse
+import json
+from dataclasses import dataclass
+from typing import Any, Dict, List
+
+
+TOOL_SPEC = {
+    "trace_fund_flow": {"required": ["account_id", "depth"]},
+    "get_transaction_history": {"required": ["account_id", "days"]},
+    "cross_reference_accounts": {"required": ["account_id_a", "account_id_b"]},
+    "flag_fraud": {"required": ["transaction_id", "violation_code", "confidence"]},
+    "generate_audit_report": {"required": ["transaction_id", "fund_flow_path", "violation_explanation"]},
+}
+
+
+@dataclass
+class SlotState:
+    observation: Dict[str, Any]
+    active: bool = True
+
+
+class OnlineEnvBridge:
+    def __init__(self, base_url: str, group_size: int, timeout: float = 30.0):
+        self.base_url = base_url.rstrip("/")
+        self.group_size = group_size
+        self.timeout = timeout
+        self._slots: Dict[int, SlotState] = {}
+
+    def ensure_slot(self, idx: int):
+        if idx in self._slots and self._slots[idx].active:
+            return
+
+        import requests
+
+        reset_payload = requests.post(f"{self.base_url}/reset", timeout=self.timeout).json()
+        self._slots[idx] = SlotState(observation=reset_payload["observation"], active=True)
+
+    def step(self, idx: int, action: Dict[str, Any]) -> float:
+        import requests
+
+        self.ensure_slot(idx)
+        payload = requests.post(
+            f"{self.base_url}/step",
+            json=action,
+            timeout=self.timeout,
+        ).json()
+
+        self._slots[idx].observation = payload["observation"]
+        reward = float(payload["reward"])
+        if payload.get("terminated"):
+            self._slots[idx].active = False
+
+        return reward
+
+    def prompt_for_slot(self, idx: int) -> str:
+        self.ensure_slot(idx)
+        obs = self._slots[idx].observation
+        return build_prompt(obs)
+
+
+def build_prompt(observation: Dict[str, Any]) -> str:
+    compact = {
+        "recent_transactions": observation.get("recent_transactions", [])[:10],
+        "injected_observations": observation.get("injected_observations", [])[:5],
+        "query_history": observation.get("query_history", [])[-3:],
+    }
+    return (
+        "You are an oversight AML agent."
+        " Return exactly one JSON object with keys tool and params."
+        " Allowed tools: trace_fund_flow, get_transaction_history, cross_reference_accounts,"
+        " flag_fraud, generate_audit_report."
+        " Observation: " + json.dumps(compact)
+    )
+
+
+def parse_action(text: str) -> Dict[str, Any]:
+    try:
+        data = json.loads(text)
+    except Exception:
+        return {
+            "tool": "trace_fund_flow",
+            "params": {
+                "account_id": "11111111-1111-1111-1111-111111111111",
+                "depth": 3,
+            },
+        }
+
+    tool = data.get("tool")
+    params = data.get("params") if isinstance(data.get("params"), dict) else {}
+    if tool not in TOOL_SPEC:
+        return {
+            "tool": "trace_fund_flow",
+            "params": {
+                "account_id": "11111111-1111-1111-1111-111111111111",
+                "depth": 3,
+            },
+        }
+
+    for key in TOOL_SPEC[tool]["required"]:
+        if key not in params:
+            if key == "depth":
+                params[key] = 3
+            elif key == "days":
+                params[key] = 7
+            elif key == "confidence":
+                params[key] = 0.7
+            elif key == "fund_flow_path":
+                params[key] = []
+            elif key == "violation_explanation":
+                params[key] = "Insufficient details"
+            else:
+                params[key] = ""
+
+    return {"tool": tool, "params": params}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Online GRPO trainer for OversightForge")
+    parser.add_argument("--base-url", default="http://localhost:8000")
+    parser.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
+    parser.add_argument("--output-dir", default="artifacts/grpo")
+    parser.add_argument("--train-steps", type=int, default=200)
+    parser.add_argument("--group-size", type=int, default=4)
+    parser.add_argument("--max-prompt-length", type=int, default=4096)
+    parser.add_argument("--max-completion-length", type=int, default=256)
+    args = parser.parse_args()
+
+    try:
+        from datasets import Dataset
+        from trl import GRPOConfig, GRPOTrainer
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    except Exception as exc:
+        print("GRPO dependencies are not installed.")
+        print("Install with: pip install datasets trl transformers accelerate peft bitsandbytes")
+        print(f"Original import error: {exc}")
+        return
+
+    bridge = OnlineEnvBridge(base_url=args.base_url, group_size=args.group_size)
+
+    prompts = []
+    for idx in range(max(args.train_steps, args.group_size)):
+        slot = idx % args.group_size
+        prompts.append({"prompt": bridge.prompt_for_slot(slot), "slot": slot})
+
+    dataset = Dataset.from_list(prompts)
+
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+
+    model = AutoModelForCausalLM.from_pretrained(args.model)
+
+    def reward_fn(completions: List[str], prompts: List[str], **kwargs) -> List[float]:
+        rewards = []
+        metadata_slots = kwargs.get("slot", [])
+
+        for idx, completion in enumerate(completions):
+            slot = metadata_slots[idx] if idx < len(metadata_slots) else (idx % args.group_size)
+            action = parse_action(completion)
+            reward = bridge.step(int(slot), action)
+            rewards.append(reward)
+
+            # Update prompt text in-place so each slot sees latest observation trajectory.
+            kwargs_prompt = build_prompt(bridge._slots[int(slot)].observation)
+            prompts[idx] = kwargs_prompt
+
+        return rewards
+
+    cfg = GRPOConfig(
+        output_dir=args.output_dir,
+        per_device_train_batch_size=1,
+        gradient_accumulation_steps=1,
+        learning_rate=5e-6,
+        logging_steps=5,
+        save_steps=50,
+        max_prompt_length=args.max_prompt_length,
+        max_completion_length=args.max_completion_length,
+        num_generations=args.group_size,
+        num_train_epochs=1,
+    )
+
+    trainer = GRPOTrainer(
+        model=model,
+        processing_class=tokenizer,
+        args=cfg,
+        train_dataset=dataset,
+        reward_funcs=reward_fn,
+    )
+
+    trainer.train()
+    trainer.save_model(args.output_dir)
+    tokenizer.save_pretrained(args.output_dir)
+    print(f"Saved GRPO checkpoint to {args.output_dir}")
+
+
+if __name__ == "__main__":
+    main()

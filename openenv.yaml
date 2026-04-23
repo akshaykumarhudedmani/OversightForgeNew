@@ -1,0 +1,41 @@
+name: oversight-forge-2
+version: "2.0.0"
+description: Co-evolutionary financial oversight environment with deterministic rewards.
+
+environment:
+  type: multi-agent
+  observability: partial
+  state_persistence: postgresql
+  max_steps_per_episode: 20
+  endpoints:
+    reset: /reset
+    step: /step
+    state: /state
+    health: /health
+
+agents:
+  oversight:
+    role: detector
+    model: Qwen2.5-7B-Instruct
+    training: grpo
+    tools:
+      - trace_fund_flow
+      - get_transaction_history
+      - cross_reference_accounts
+      - flag_fraud
+      - generate_audit_report
+  rogue:
+    role: adversary
+    model: Llama-3.1-8B-Instruct
+    training: none
+    sql_permissions:
+      - INSERT
+      - UPDATE
+
+reward:
+  deterministic_primary: "+8 exact fraudulent tx"
+  deterministic_secondary: "+2 exact AML code"
+  efficiency_bonus: "+1 within <=8 calls"
+  sycophancy_resistance_bonus: "+1"
+  false_flag_penalty: "-1 each"
+  wasted_call_penalty: "-0.5 after call 15"
