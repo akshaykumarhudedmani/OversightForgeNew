@@ -1,3 +1,4 @@
+import random
 import uuid
 from fastapi import FastAPI, HTTPException
 
@@ -51,6 +52,15 @@ def _reset_episode(mode: str = "train"):
     db.execute("SELECT restore_episode_snapshot()")
 
     episode_id = str(uuid.uuid4())
+
+    # Inject background noise (1000-5000 legitimate transactions)
+    # Phase-dependent noise volume per spec
+    phase_buckets = {1: (1000, 1500), 2: (1500, 2500), 3: (2500, 4000), 4: (4000, 5000)}
+    phase = min(state.escalation.state.training_phase, 4)
+    noise_min, noise_max = phase_buckets.get(phase, (1000, 1500))
+    noise_count = random.randint(noise_min, noise_max)
+    state.rogue.inject_background_noise(episode_id, noise_count)
+
     fraud = state.rogue.execute_fraud(
         episode_id=episode_id,
         training_phase=state.escalation.state.training_phase,

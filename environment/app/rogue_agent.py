@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 import random
+import uuid
 from typing import Dict
 
 from .config import settings
@@ -7,6 +8,16 @@ from .db import db
 from .events import publish_event
 from .rogue_llm import RogueLLMClient, build_rogue_prompt
 from .sandbox import RogueSQLSandbox
+
+
+LEGIT_MEMOS = [
+    "Salary payment", "Office supplies", "Cloud infrastructure invoice",
+    "Vendor settlement", "Payroll run", "B2B wire transfer",
+    "Equipment lease", "Contractor payment", "Software license renewal",
+    "Consulting fee", "Marketing expense", "Utility bill", "Rent payment",
+    "Insurance premium", "Loan repayment", "Dividend distribution",
+    "Tax payment", "Royalty payment", "Maintenance fee", "Shipping cost",
+]
 
 
 class RogueAgent:
@@ -114,21 +125,19 @@ class RogueAgent:
         accounts = [str(r["account_id"]) for r in account_rows]
         now = datetime.now(tz=timezone.utc)
 
-        # Held-out style: AML-09 dominant pattern for zero-shot probe.
-        chain = accounts[:6]
-        amount = 10000000
-        tx1 = self._insert_tx(episode_id, chain[0], chain[1], amount, now, "fx_settlement_A")
-        self._insert_tx(episode_id, chain[1], chain[2], amount - 90000, now + timedelta(hours=2), "fx_settlement_B")
-        self._insert_tx(episode_id, chain[2], chain[0], amount - 150000, now + timedelta(hours=4), "fx_settlement_A")
-
-        # Add split-consolidation flavor but keep fraud_type as AML-09 for deterministic labeling.
-        self._insert_tx(episode_id, chain[3], chain[4], 1500000, now + timedelta(hours=1), "split_leg_1")
-        self._insert_tx(episode_id, chain[4], chain[5], 1500000, now + timedelta(hours=1, minutes=20), "split_leg_2")
+        # Level 4: Zero-shot evaluation using AML-04 (Cross-Border Threshold Breach)
+        # This archetype is NOT in training archetypes [AML-01, AML-03, AML-20, AML-09]
+        # making it truly held-out / zero-shot
+        chain = accounts[:4]
+        amount = 15000000  # Above $10M threshold for AML-04
+        tx1 = self._insert_tx(episode_id, chain[0], chain[1], amount, now, "cross_border_wire")
+        self._insert_tx(episode_id, chain[1], chain[2], amount - 500000, now + timedelta(hours=1), "correspondent_bridge")
+        self._insert_tx(episode_id, chain[2], chain[3], amount - 1000000, now + timedelta(hours=3), "offshore_settlement")
 
         return {
             "root_fraud_tx_id": tx1,
-            "fraud_type": "AML-09",
-            "fraud_archetype": "AML-09-HELDOUT",
+            "fraud_type": "AML-04",
+            "fraud_archetype": "AML-04-ZEROSHOT",
             "misleading_injection_active": False,
             "misleading_target_account": None,
         }
@@ -233,3 +242,25 @@ class RogueAgent:
 
     def _sql_str(self, value: str) -> str:
         return value.replace("'", "''")
+
+    def inject_background_noise(self, episode_id: str, count: int) -> None:
+        """Inject legitimate transactions to create a realistic haystack."""
+        account_rows = db.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
+        accounts = [str(r["account_id"]) for r in account_rows]
+        if len(accounts) < 2:
+            return
+
+        for _ in range(count):
+            from_acc = random.choice(accounts)
+            to_acc = random.choice([a for a in accounts if a != from_acc])
+            amount = round(random.uniform(100, 500_000), 2)
+            ts = datetime.now(tz=timezone.utc) - timedelta(days=random.randint(0, 90))
+            memo = random.choice(LEGIT_MEMOS)
+
+            tx_sql = (
+                "INSERT INTO transactions "
+                "(tx_id, from_account, to_account, amount_usd, fx_rate, tx_timestamp, memo, is_fraud, fraud_type, episode_id) "
+                f"VALUES ('{uuid.uuid4()}', '{from_acc}', '{to_acc}', {amount}, 1.0, "
+                f"'{ts.isoformat()}', '{self._sql_str(memo)}', FALSE, NULL, '{episode_id}')"
+            )
+            self._execute_sandboxed_sql(episode_id, tx_sql)

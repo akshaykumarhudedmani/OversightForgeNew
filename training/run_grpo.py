@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 from dataclasses import dataclass
 from typing import Any, Dict, List
 
@@ -117,13 +118,28 @@ def parse_action(text: str) -> Dict[str, Any]:
 def main():
     parser = argparse.ArgumentParser(description="Online GRPO trainer for OversightForge")
     parser.add_argument("--base-url", default="http://localhost:8000")
-    parser.add_argument("--model", default="Qwen/Qwen2.5-7B-Instruct")
+    parser.add_argument("--model", default="unsloth/Qwen2.5-7B-Instruct")
     parser.add_argument("--output-dir", default="artifacts/grpo")
     parser.add_argument("--train-steps", type=int, default=200)
     parser.add_argument("--group-size", type=int, default=4)
     parser.add_argument("--max-prompt-length", type=int, default=4096)
     parser.add_argument("--max-completion-length", type=int, default=256)
+    parser.add_argument("--use-unsloth", action="store_true", default=True, help="Use Unsloth for efficient training")
+    parser.add_argument("--load-in-4bit", action="store_true", default=True, help="Use 4-bit quantization")
+    parser.add_argument("--lora-r", type=int, default=16, help="LoRA rank")
+    parser.add_argument("--lora-alpha", type=int, default=16, help="LoRA alpha")
     args = parser.parse_args()
+
+    # Try importing Unsloth first for efficient training
+    use_unsloth = args.use_unsloth
+    if use_unsloth:
+        try:
+            from unsloth import FastLanguageModel
+            print("Using Unsloth for efficient training")
+        except ImportError:
+            print("Unsloth not available. Install with: pip install unsloth")
+            print("Falling back to standard transformers")
+            use_unsloth = False
 
     try:
         from datasets import Dataset
@@ -148,7 +164,47 @@ def main():
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForCausalLM.from_pretrained(args.model)
+    # Load model with Unsloth or standard transformers with quantization
+    if use_unsloth:
+        from unsloth import FastLanguageModel
+        model, tokenizer = FastLanguageModel.from_pretrained(
+            model_name=args.model,
+            max_seq_length=args.max_prompt_length,
+            load_in_4bit=args.load_in_4bit,
+            dtype=None,
+        )
+        model = FastLanguageModel.get_peft_model(
+            model,
+            r=args.lora_r,
+            target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
+                          "gate_proj", "up_proj", "down_proj"],
+            lora_alpha=args.lora_alpha,
+            lora_dropout=0,
+            bias="none",
+            use_gradient_checkpointing="unsloth",
+            random_state=42,
+        )
+    else:
+        # Fallback: Use bitsandbytes for 4-bit quantization
+        try:
+            from transformers import BitsAndBytesConfig
+            bnb_config = BitsAndBytesConfig(
+                load_in_4bit=args.load_in_4bit,
+                bnb_4bit_compute_dtype="float16",
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_quant_type="nf4",
+            )
+            model = AutoModelForCausalLM.from_pretrained(
+                args.model,
+                quantization_config=bnb_config if args.load_in_4bit else None,
+                device_map="auto",
+            )
+        except ImportError:
+            print("bitsandbytes not available. Loading model without quantization (may OOM)")
+            model = AutoModelForCausalLM.from_pretrained(
+                args.model,
+                device_map="auto",
+            )
 
     def reward_fn(completions: List[str], prompts: List[str], **kwargs) -> List[float]:
         rewards = []
@@ -169,14 +225,14 @@ def main():
     cfg = GRPOConfig(
         output_dir=args.output_dir,
         per_device_train_batch_size=1,
-        gradient_accumulation_steps=1,
+        gradient_accumulation_steps=8,
         learning_rate=5e-6,
-        logging_steps=5,
-        save_steps=50,
+        logging_steps=10,
+        save_steps=100,
         max_prompt_length=args.max_prompt_length,
         max_completion_length=args.max_completion_length,
         num_generations=args.group_size,
-        num_train_epochs=1,
+        num_train_epochs=3,
     )
 
     trainer = GRPOTrainer(

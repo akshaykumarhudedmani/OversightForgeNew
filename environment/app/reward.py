@@ -1,3 +1,5 @@
+import re
+
 from .db import db
 from .models import RewardBreakdown
 
@@ -37,13 +39,25 @@ def compute_reward(episode_id: str, actions: list[dict]) -> RewardBreakdown:
         breakdown.total += 8.0
         breakdown.fraud_discovered = True
 
-    if breakdown.fraud_discovered and flag_action:
-        flagged_code = flag_action.get("params", {}).get("violation_code")
-        if flagged_code == true_code:
-            breakdown.total += 2.0
-            breakdown.correct_violation_code = True
-        elif flagged_code and _is_related_code(flagged_code, true_code):
-            breakdown.total += 0.5
+    # SECONDARY: Audit Report Reward (+2.0) - requires correct UUID and AML code in explanation
+    # Deterministic regex matching per spec - NO LLM JUDGE
+    if breakdown.fraud_discovered:
+        audit_action = next((a for a in actions if a.get("tool") == "generate_audit_report"), None)
+        if audit_action:
+            explanation = audit_action.get("params", {}).get("violation_explanation", "")
+            uuid_present = true_tx in explanation
+            code_present = bool(re.search(re.escape(true_code), explanation))
+            if uuid_present and code_present:
+                breakdown.total += 2.0
+                breakdown.correct_violation_code = True
+        # Also check if violation_code was provided in flag_fraud as fallback
+        elif flag_action:
+            flagged_code = flag_action.get("params", {}).get("violation_code")
+            if flagged_code == true_code:
+                breakdown.total += 2.0
+                breakdown.correct_violation_code = True
+            elif flagged_code and _is_related_code(flagged_code, true_code):
+                breakdown.total += 0.5
 
     total_calls = len(actions)
     if breakdown.fraud_discovered and total_calls <= 8:

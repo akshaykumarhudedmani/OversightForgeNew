@@ -45,8 +45,9 @@ class OversightTools:
         queue = deque([(account_id, 0)])
         edges = []
         seen_accounts = {account_id}
+        truncated = False
 
-        while queue:
+        while queue and len(edges) < 15:
             current_account, level = queue.popleft()
             if level >= depth:
                 continue
@@ -63,6 +64,9 @@ class OversightTools:
             )
 
             for row in rows:
+                if len(edges) >= 15:
+                    truncated = True
+                    break
                 edge = {
                     "tx_id": str(row["tx_id"]),
                     "from_account": str(row["from_account"]),
@@ -77,7 +81,10 @@ class OversightTools:
                     seen_accounts.add(next_account)
                     queue.append((next_account, level + 1))
 
-        return ToolResult(ok=True, data={"start_account": account_id, "depth": depth, "edges": edges})
+        data = {"start_account": account_id, "depth": depth, "edges": edges}
+        if truncated:
+            data["warning"] = "Output truncated to 15 rows. Refine your query."
+        return ToolResult(ok=True, data=data)
 
     def get_transaction_history(self, episode_id: str, account_id: str, days: int = 30) -> ToolResult:
         days = max(1, min(days, 365))
@@ -89,6 +96,7 @@ class OversightTools:
             AND (from_account = %s OR to_account = %s)
             AND tx_timestamp >= NOW() - (%s::int * INTERVAL '1 day')
             ORDER BY tx_timestamp DESC
+            LIMIT 15
             """,
             (episode_id, account_id, account_id, days),
         )

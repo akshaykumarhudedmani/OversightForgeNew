@@ -65,7 +65,7 @@ class HeuristicPolicy:
             if len(observation.get("injected_observations", [])) > 0:
                 code = "AML-20"
             elif high_value.get("amount_usd", 0) >= 10000000:
-                code = "AML-04"
+                code = "AML-01"
 
             return {
                 "tool": "flag_fraud",
