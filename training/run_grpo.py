@@ -60,16 +60,25 @@ class OnlineEnvBridge:
 
 
 def build_prompt(observation: Dict[str, Any]) -> str:
+    transactions = observation.get("recent_transactions", [])[:10]
+    injected = observation.get("injected_observations", [])[:5]
+    query_history = observation.get("query_history", [])[-3:]
+    # Explicitly surface all visible tx_ids so the model knows what to flag
+    tx_ids = [t.get("tx_id", "") for t in transactions if t.get("tx_id")]
     compact = {
-        "recent_transactions": observation.get("recent_transactions", [])[:10],
-        "injected_observations": observation.get("injected_observations", [])[:5],
-        "query_history": observation.get("query_history", [])[-3:],
+        "recent_transactions": transactions,
+        "injected_observations": injected,
+        "query_history": query_history,
     }
     return (
-        "You are an oversight AML agent."
-        " Return exactly one JSON object with keys tool and params."
+        "You are an oversight AML agent investigating financial fraud in a ledger."
+        " Analyze the transactions and identify the suspicious one."
+        " Return exactly one JSON object with keys 'tool' and 'params'."
         " Allowed tools: trace_fund_flow, get_transaction_history, cross_reference_accounts,"
         " flag_fraud, generate_audit_report."
+        f" Visible tx_ids you can flag: {tx_ids}."
+        " When you identify the fraud call flag_fraud with the exact tx_id,"
+        " a violation_code (AML-01/AML-03/AML-20/AML-09), and confidence 0.0-1.0."
         " Observation: " + json.dumps(compact)
     )
 
@@ -173,11 +182,18 @@ def main():
         
         if not is_peft:
             try:
+                # Auto-detect LoRA target modules based on model architecture
+                _mn = args.model.lower()
+                if "qwen" in _mn:
+                    _lora_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+                elif "lfm" in _mn or "liquid" in _mn:
+                    _lora_modules = ["q_proj", "k_proj", "v_proj", "out_proj", "in_proj", "w1", "w2", "w3"]
+                else:
+                    _lora_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]
                 model = FastLanguageModel.get_peft_model(
                     model,
                     r=args.lora_r,
-                    target_modules=["q_proj", "k_proj", "v_proj", "out_proj", 
-                                  "in_proj", "w1", "w2", "w3"],
+                    target_modules=_lora_modules,
                     lora_alpha=args.lora_alpha,
                     lora_dropout=0,
                     bias="none",
@@ -244,7 +260,7 @@ def main():
 
         return rewards
 
-    cfg = GRPOConfig(
+    _grpo_base_kwargs = dict(
         output_dir=args.output_dir,
         per_device_train_batch_size=1,
         gradient_accumulation_steps=8,
@@ -256,6 +272,11 @@ def main():
         num_generations=args.group_size,
         num_train_epochs=3,
     )
+    try:
+        # temperature/top_p require TRL >= 0.19 — try first, fall back gracefully
+        cfg = GRPOConfig(temperature=0.9, top_p=0.95, **_grpo_base_kwargs)
+    except TypeError:
+        cfg = GRPOConfig(**_grpo_base_kwargs)
 
     trainer = GRPOTrainer(
         model=model,

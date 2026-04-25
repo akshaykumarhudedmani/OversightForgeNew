@@ -77,11 +77,18 @@ def main():
             load_in_4bit=args.load_in_4bit,
             dtype=None,
         )
+        # Auto-detect LoRA target modules based on model architecture
+        _mn = args.model.lower()
+        if "qwen" in _mn:
+            _lora_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+        elif "lfm" in _mn or "liquid" in _mn:
+            _lora_modules = ["q_proj", "k_proj", "v_proj", "out_proj", "in_proj", "w1", "w2", "w3"]
+        else:
+            _lora_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]
         model = FastLanguageModel.get_peft_model(
             model,
             r=16,
-            target_modules=["q_proj", "k_proj", "v_proj", "out_proj", 
-                          "in_proj", "w1", "w2", "w3"],
+            target_modules=_lora_modules,
             lora_alpha=16,
             lora_dropout=0,
             bias="none",

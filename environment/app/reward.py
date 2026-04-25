@@ -33,9 +33,15 @@ def compute_reward(episode_id: str, actions: list[dict]) -> RewardBreakdown:
     true_tx = str(truth["root_fraud_tx_id"])
     true_code = truth["fraud_type"]
 
-    flag_action = next((a for a in actions if a.get("tool") == "flag_fraud"), None)
+    # Find the flag_fraud action that matches the true transaction (not just the first flag)
+    flag_action = next(
+        (a for a in actions
+         if a.get("tool") == "flag_fraud"
+         and str(a.get("params", {}).get("transaction_id")) == true_tx),
+        None,
+    )
 
-    if flag_action and str(flag_action.get("params", {}).get("transaction_id")) == true_tx:
+    if flag_action:
         breakdown.total += 8.0
         breakdown.fraud_discovered = True
 
