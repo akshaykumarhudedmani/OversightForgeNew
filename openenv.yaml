@@ -1,6 +1,7 @@
 name: oversight-forge-2
 version: "2.0.0"
 description: Co-evolutionary financial oversight environment with deterministic rewards.
+entry_point: "docker://wysh3/oversightforge-2"
 
 environment:
   type: multi-agent

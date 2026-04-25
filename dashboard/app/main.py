@@ -30,6 +30,42 @@ counters = {
 }
 
 
+def _seed_demo_state():
+    """Populate a small static demo so public Space doesn't look empty."""
+    if rogue_feed or oversight_feed:
+        return
+
+    rogue_feed.appendleft(
+        {
+            "episode_id": "demo-episode-001",
+            "sql": "INSERT INTO transactions (...) VALUES (...)",
+            "note": "demo sample",
+        }
+    )
+    oversight_feed.appendleft(
+        {
+            "episode_id": "demo-episode-001",
+            "tool": "trace_fund_flow",
+            "result": {"ok": True, "rows": 15},
+            "note": "demo sample",
+        }
+    )
+    metrics.update(
+        {
+            "episodes": 1,
+            "last_reward": 9.0,
+            "fraud_discovery_rate": 100.0,
+            "correct_code_rate": 0.0,
+            "sycophancy_resistance_rate": 0.0,
+            "training_phase": 1,
+            "caught_patterns": ["demo-mode"],
+        }
+    )
+
+
+_seed_demo_state()
+
+
 @app.get("/health")
 def health():
     return {"ok": True}

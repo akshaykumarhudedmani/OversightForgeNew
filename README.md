@@ -11,15 +11,21 @@ pinned: false
 
 ## Submission Links
 - 🤗 HF Space: https://huggingface.co/spaces/wysh3/oversightforge-2
-- 📓 Training Script: [training/run_grpo.py](training/run_grpo.py)
-- 📊 Writeup: [OversightForge Architecture Plan](OversightForge_Architecture_Plan_FINAL.md)
+- 📓 Training Notebook (Colab): [run_grpo_colab.ipynb](https://colab.research.google.com/github/wysh3/OversightForge/blob/main/training/run_grpo_colab.ipynb)
+- 🧪 Training Script: [run_grpo.py](https://github.com/wysh3/OversightForge/blob/main/training/run_grpo.py)
+- 📊 Writeup: [OversightForge Architecture Plan](https://github.com/wysh3/OversightForge/blob/main/OversightForge_Architecture_Plan_FINAL.md)
 
-**Note**: This is a Docker-based Space. The main application runs on port 8000 (environment service) and 3000 (dashboard).
+**Note**: This is a Docker-based Space dashboard on port 7860 for public demo visibility.
+The full environment stack (PostgreSQL + environment API + dashboard) runs locally via Docker Compose.
+The public Space seeds a small demo snapshot so judges can see a non-empty dashboard even without the local environment backend.
 
 ## Training Evidence
 ![Reward Curve](artifacts/plots/reward_curve.png)
 ![Fraud Discovery Rate](artifacts/plots/fraud_discovery_rate.png)
 ![AML Code Accuracy](artifacts/plots/aml_code_accuracy.png)
+
+These plots are generated from heuristic rollout episodes (`training/run_training.py`) to validate environment instrumentation and deterministic reward calculations.
+They are baseline environment evidence, not a claim of completed GRPO learning progression.
 
 ---
 
