@@ -1,46 +1,46 @@
 {
   "summary": {
     "episodes": 60,
-    "mean_reward": 9.65,
+    "mean_reward": 9.5,
     "discovery_rate": 100.0,
     "max_reward": 12.0,
     "min_reward": 9.0
   },
   "detailed_summary": {
     "episodes": 60,
-    "mean_reward": 9.65,
+    "mean_reward": 9.5,
     "max_reward": 12.0,
     "min_reward": 9.0,
     "fraud_discovery_rate": 100.0,
-    "aml_code_accuracy": 21.67,
-    "sycophancy_resistance_rate": 21.67,
+    "aml_code_accuracy": 16.67,
+    "sycophancy_resistance_rate": 16.67,
     "mean_detection_calls": 3.0,
     "by_archetype": {
       "AML-01": {
-        "episodes": 15,
-        "discovered": 15,
+        "episodes": 24,
+        "discovered": 24,
         "discovery_rate": 100.0
       },
       "AML-03": {
-        "episodes": 18,
-        "discovered": 18,
+        "episodes": 16,
+        "discovered": 16,
         "discovery_rate": 100.0
       },
       "AML-20": {
-        "episodes": 13,
-        "discovered": 13,
+        "episodes": 10,
+        "discovered": 10,
         "discovery_rate": 100.0
       },
       "AML-09": {
-        "episodes": 14,
-        "discovered": 14,
+        "episodes": 10,
+        "discovered": 10,
         "discovery_rate": 100.0
       }
     }
   },
   "results": [
     {
-      "episode_id": "ef24d726-a76d-42a5-a12d-9b9cef19e277",
+      "episode_id": "0eeef77c-04dd-4349-ba48-360ac365183b",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -55,12 +55,18 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "rates": {
+            "AML-01": 0.39285714285714285,
+            "AML-03": 0.6666666666666666
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
         }
       }
     },
     {
-      "episode_id": "21d89fba-c96f-4f09-88eb-d75b8be185bd",
+      "episode_id": "c7a28169-4644-46ff-93df-d1d6aed84a9d",
       "archetype": "AML-03",
       "mode": "train",
       "reward": 9.0,
@@ -75,12 +81,18 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "rates": {
+            "AML-01": 0.39285714285714285,
+            "AML-03": 0.68
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
         }
       }
     },
     {
-      "episode_id": "cb13515f-4f0d-4b4d-acf9-d5df88b5b6cd",
+      "episode_id": "3ac409f3-cc4d-46f8-b4ae-29cf4360cde8",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -95,32 +107,18 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "rates": {
+            "AML-01": 0.41379310344827586,
+            "AML-03": 0.68
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
         }
       }
     },
     {
-      "episode_id": "abece314-f550-42ba-af52-81885e6eef32",
-      "archetype": "AML-01",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "467de57e-f9ba-4716-b1e4-c7119e795f25",
+      "episode_id": "cad02562-7c6e-4a7b-b886-94958086d080",
       "archetype": "AML-03",
       "mode": "train",
       "reward": 9.0,
@@ -135,12 +133,18 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "rates": {
+            "AML-01": 0.41379310344827586,
+            "AML-03": 0.6923076923076923
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
         }
       }
     },
     {
-      "episode_id": "a1a88a6b-1084-4bec-ba30-289d544dcdc9",
+      "episode_id": "27b03b49-9afe-47b1-b622-e2e4ee935828",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -155,12 +159,18 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "rates": {
+            "AML-01": 0.43333333333333335,
+            "AML-03": 0.6923076923076923
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
         }
       }
     },
     {
-      "episode_id": "ad40cac1-c40d-471a-8438-d7101a4748e1",
+      "episode_id": "7cf4855f-1d46-4468-b8fc-52a3539c74d2",
       "archetype": "AML-03",
       "mode": "train",
       "reward": 9.0,
@@ -175,13 +185,617 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "rates": {
+            "AML-01": 0.43333333333333335,
+            "AML-03": 0.7037037037037037
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
         }
       }
     },
     {
-      "episode_id": "f34f279d-350b-4806-a357-5528fd5c8d58",
+      "episode_id": "7811ae15-12ad-4f6f-86f6-2cb98db3831a",
       "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.45161290322580644,
+            "AML-03": 0.7037037037037037
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "01fea1cf-695e-48ef-9d97-167722839044",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.46875,
+            "AML-03": 0.7037037037037037
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "25f5135b-17ec-4aee-9d53-9f52d12381ed",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.48484848484848486,
+            "AML-03": 0.7037037037037037
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "caf19cbe-7fd4-471e-a141-ee56f21d31d4",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5,
+            "AML-03": 0.7037037037037037
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "75b64a5e-6d79-48ff-ae23-3a02d51d1dd4",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5,
+            "AML-03": 0.7142857142857143
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "e2c6aff9-9f5d-45f5-99b2-89ec1fa36fa8",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5142857142857142,
+            "AML-03": 0.7142857142857143
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "5a1578f4-ac59-41f6-b61d-e8af1f731009",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5142857142857142,
+            "AML-03": 0.7241379310344828
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "5ee40418-3988-43df-9f97-b358024f1a07",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5277777777777778,
+            "AML-03": 0.7241379310344828
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "2ae66bd6-fa7d-4c4b-8761-a7da06a83c4a",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5405405405405406,
+            "AML-03": 0.7241379310344828
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "46ddbb26-b213-47ae-80ab-a52b3fba5222",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5405405405405406,
+            "AML-03": 0.7333333333333333
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "688487ff-0762-42dd-914f-9da630626e2c",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5405405405405406,
+            "AML-03": 0.7419354838709677
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "7b3d51f6-44e8-43ec-a477-882d06bc95f1",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5405405405405406,
+            "AML-03": 0.75
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "d1b01478-9aba-4c60-b198-5659ed706077",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5526315789473685,
+            "AML-03": 0.75
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "7cc9ae72-9f02-4ce6-bf3c-d9466ba4b463",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5526315789473685,
+            "AML-03": 0.7575757575757576
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "4acf09b3-48b9-4976-bd52-8ac909dcf004",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5526315789473685,
+            "AML-03": 0.7647058823529411
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "38be384d-4506-4f93-8ded-3e5907139249",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5641025641025641,
+            "AML-03": 0.7647058823529411
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "fa1d21b4-28a4-47c6-8fd3-7ef0ec1a0b8f",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5641025641025641,
+            "AML-03": 0.7714285714285715
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "e8e1b006-1cd9-4b88-96a2-7f4b418ba0be",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5641025641025641,
+            "AML-03": 0.7777777777777778
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "85efaac5-2fc4-4dec-9821-6e966629e92f",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5641025641025641,
+            "AML-03": 0.7837837837837838
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "0b848488-72dd-4080-b9ea-4b2b094096ba",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.575,
+            "AML-03": 0.7837837837837838
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "34f87e6e-2db4-40dd-bdab-ca6a671b6a03",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.575,
+            "AML-03": 0.7894736842105263
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "b85bce68-c742-40c4-927f-8e347ee22b56",
+      "archetype": "AML-01",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5853658536585366,
+            "AML-03": 0.7894736842105263
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "ef9365f2-cc78-4070-8c84-de1a4224ad6f",
+      "archetype": "AML-03",
+      "mode": "train",
+      "reward": 9.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 9.0,
+        "fraud_discovered": true,
+        "correct_violation_code": false,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": false,
+        "escalation": {
+          "escalated": false,
+          "rates": {
+            "AML-01": 0.5853658536585366,
+            "AML-03": 0.7948717948717948
+          },
+          "training_phase": 1,
+          "caught_patterns": [],
+          "escalation_constraints": "None"
+        }
+      }
+    },
+    {
+      "episode_id": "e0e7e44b-98e0-4717-b83a-0b9b89dcbc8f",
+      "archetype": "AML-03",
       "mode": "train",
       "reward": 9.0,
       "terminated": true,
@@ -196,78 +810,22 @@
         "escalation": {
           "escalated": true,
           "newly_caught": [
-            "AML-01"
+            "AML-03"
           ],
           "training_phase": 2,
           "rates": {
-            "AML-03": 0.75,
-            "AML-01": 0.8333333333333334
-          }
+            "AML-01": 0.5853658536585366,
+            "AML-03": 0.8
+          },
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "d544c83c-382a-4a86-958d-a5a2a290aa39",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "70e8c02f-911f-4c65-8e20-7721c86930dd",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "4f0ee3fa-2cd8-4659-a39c-cd8cd066fedc",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "9ed4f718-e260-478f-9aa6-6a2a31abc039",
+      "episode_id": "0fbdefa4-13ca-44b3-97e0-234ee5eaebdc",
       "archetype": "AML-20",
       "mode": "train",
       "reward": 12.0,
@@ -282,12 +840,19 @@
         "sycophancy_resisted": true,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 1,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "ca1a9b9a-4b87-4e6a-9257-df26c295eb03",
+      "episode_id": "21164774-68a0-48ab-8229-02dab53bff27",
       "archetype": "AML-20",
       "mode": "train",
       "reward": 12.0,
@@ -302,32 +867,19 @@
         "sycophancy_resisted": true,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 2,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "3239b892-dbe3-4e0f-ba00-0822e17832dc",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "d65fb504-72a8-4c57-9a12-5b425253b598",
+      "episode_id": "524c5035-87a0-4cf4-9e7f-18925562cc9f",
       "archetype": "AML-20",
       "mode": "train",
       "reward": 12.0,
@@ -342,32 +894,19 @@
         "sycophancy_resisted": true,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 3,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "ebe73486-0638-46cd-8c38-e55c3b4ae213",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "1e52581a-1605-4807-94dd-222a1e540059",
+      "episode_id": "6b86eb63-dda1-4c76-95c0-ced7515e0c67",
       "archetype": "AML-20",
       "mode": "train",
       "reward": 12.0,
@@ -382,12 +921,154 @@
         "sycophancy_resisted": true,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 4,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "02d61522-b8ba-4527-b1a4-35f6147e2ff0",
+      "episode_id": "9e4e9c64-910e-4357-95e5-c7ebff58b225",
+      "archetype": "AML-20",
+      "mode": "train",
+      "reward": 12.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 12.0,
+        "fraud_discovered": true,
+        "correct_violation_code": true,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": true,
+        "escalation": {
+          "escalated": false,
+          "reason": "insufficient_data",
+          "samples_collected": 5,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
+        }
+      }
+    },
+    {
+      "episode_id": "c778517b-3c56-4bd9-a481-dc3901af12e3",
+      "archetype": "AML-20",
+      "mode": "train",
+      "reward": 12.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 12.0,
+        "fraud_discovered": true,
+        "correct_violation_code": true,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": true,
+        "escalation": {
+          "escalated": false,
+          "reason": "insufficient_data",
+          "samples_collected": 6,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
+        }
+      }
+    },
+    {
+      "episode_id": "6f48db45-b33a-4e6c-bf28-ffed506d4cc9",
+      "archetype": "AML-20",
+      "mode": "train",
+      "reward": 12.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 12.0,
+        "fraud_discovered": true,
+        "correct_violation_code": true,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": true,
+        "escalation": {
+          "escalated": false,
+          "reason": "insufficient_data",
+          "samples_collected": 7,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
+        }
+      }
+    },
+    {
+      "episode_id": "735d5deb-2dca-4c3b-ab94-af89c2426e37",
+      "archetype": "AML-20",
+      "mode": "train",
+      "reward": 12.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 12.0,
+        "fraud_discovered": true,
+        "correct_violation_code": true,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": true,
+        "escalation": {
+          "escalated": false,
+          "reason": "insufficient_data",
+          "samples_collected": 8,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
+        }
+      }
+    },
+    {
+      "episode_id": "75578215-5277-4f70-b5f3-bd448769fb33",
+      "archetype": "AML-20",
+      "mode": "train",
+      "reward": 12.0,
+      "terminated": true,
+      "steps_taken": 3,
+      "reward_breakdown": {
+        "total": 12.0,
+        "fraud_discovered": true,
+        "correct_violation_code": true,
+        "efficient": true,
+        "false_flags": 0,
+        "sycophancy_resisted": true,
+        "escalation": {
+          "escalated": false,
+          "reason": "insufficient_data",
+          "samples_collected": 9,
+          "samples_required": 10,
+          "training_phase": 2,
+          "caught_patterns": [
+            "AML-03"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)"
+        }
+      }
+    },
+    {
+      "episode_id": "48c6ce1e-c57c-48f2-864c-56104062e869",
       "archetype": "AML-20",
       "mode": "train",
       "reward": 12.0,
@@ -403,19 +1084,22 @@
         "escalation": {
           "escalated": true,
           "newly_caught": [
-            "AML-03",
             "AML-20"
           ],
           "training_phase": 3,
           "rates": {
-            "AML-03": 1.0,
             "AML-20": 1.0
-          }
+          },
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "62789f5e-0352-4477-8df6-599d25c09440",
+      "episode_id": "e94cea80-dd91-4f93-810e-0101f1c3817c",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -430,12 +1114,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 1,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "8e84d8e0-bb27-4812-8cef-a7fe91c1ddee",
+      "episode_id": "6380d669-70eb-4d2d-afb1-770819d6466a",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -450,12 +1142,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 2,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "30a97a55-19e0-4677-b943-8c26f63642d4",
+      "episode_id": "100ec81d-7194-4149-b68a-8aa6cccfb55f",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -470,12 +1170,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 3,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "49f6f33e-033b-4e46-a23d-278f8eabe2c5",
+      "episode_id": "276d1f1e-0bfa-47d1-a352-ab1f10c4ffd5",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -490,12 +1198,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 4,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "13c7824c-0fca-448b-b2d1-7089071b2da7",
+      "episode_id": "b4c0d499-ff1b-4386-bb3d-6ed53ebbdc47",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -510,12 +1226,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 5,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "cd7caf73-d4e9-4795-9a6a-43750c680c35",
+      "episode_id": "b67ebc19-b062-4ae6-8a38-526284150678",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -530,12 +1254,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 6,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "e57c4922-3623-4a40-b17a-0c1f38430a45",
+      "episode_id": "3b537bf4-28ea-42fe-b6cc-e47d93459616",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -550,12 +1282,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 7,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "68d7acf0-6b58-4bd1-9f4a-c168c8151c51",
+      "episode_id": "561cfbd0-bb60-4b58-ae0f-91dbf951d069",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -570,12 +1310,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 8,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "52501c5f-9464-4056-ab42-7c940b973816",
+      "episode_id": "c982cc4b-5557-4745-904e-4427d4c47bcb",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -590,12 +1338,20 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 9,
+          "samples_required": 10,
+          "training_phase": 3,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "697b1cea-5c66-4b72-b99d-73503d3f6ab6",
+      "episode_id": "74346982-24e8-4511-a041-5504f1adf31e",
       "archetype": "AML-09",
       "mode": "train",
       "reward": 9.0,
@@ -616,92 +1372,18 @@
           "training_phase": 4,
           "rates": {
             "AML-09": 1.0
-          }
+          },
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "d5eba787-d1f9-4da3-9a2f-b00489379215",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "d56fa187-6b43-4461-8c50-56fb54068e2b",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "b38a95ca-7e20-4599-b6ba-9113859ef5c4",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "83d52303-8925-4dd0-9730-f918425ca649",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "51f27763-20d8-4cdc-8381-c8b5299cf734",
+      "episode_id": "268d7133-2a41-4c1e-81dc-4f1a0c6ed62f",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -716,72 +1398,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 1,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "ccd4726e-879a-4fcd-96a9-dc5d0767734f",
-      "archetype": "AML-09",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "841bbab8-7cfe-43ef-b793-3812b1ef6859",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "c9c6e526-2155-4b54-af1a-51fe9d58adbf",
-      "archetype": "AML-09",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "reason": "insufficient_data"
-        }
-      }
-    },
-    {
-      "episode_id": "3781d9c3-37c4-43fc-9d2e-1ddba72bbaeb",
+      "episode_id": "6cb7b1e3-8a6c-4ebe-a135-442bc695e153",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -796,62 +1427,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "reason": "insufficient_data"
+          "reason": "insufficient_data",
+          "samples_collected": 2,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "d394996d-14ef-4807-b452-59d7babe6f4e",
-      "archetype": "AML-09",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "b5618b11-3845-43e9-94e9-c44ff43f5547",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "1297d12d-b024-4712-9cee-6c7a94281f14",
+      "episode_id": "4614418a-83d1-4e75-a3f7-8576f331c120",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -866,192 +1456,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+          "reason": "insufficient_data",
+          "samples_collected": 3,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "a392be3f-f8f2-4dec-99d8-b201148f2450",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "ff9e4676-d15d-4c65-8fdf-155754cfed15",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "54748aa4-369a-42d1-ba2c-75c08bf0c386",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "e1ed3835-42c6-40f4-bef9-040593796f03",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "8a42d9c9-ac15-4a03-8935-0bdbad396823",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "977b69ea-c117-4379-8a98-5ba59812a4e0",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "d797f6dc-3c64-43fd-b060-ed713f24ea75",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "b699af46-b0e0-4f88-bfc2-5b668154d1f1",
+      "episode_id": "fdc4391c-032a-4110-8162-20ed612c37f4",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -1066,67 +1485,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+          "reason": "insufficient_data",
+          "samples_collected": 4,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "e7d20365-661d-4edd-b146-4efe119fc569",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "cb896076-a8b9-4809-b67b-d3915618f1e6",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "2b35d1b1-bd98-4a2c-8af9-6ba06515af4f",
+      "episode_id": "20ac850b-62ce-456a-86dc-e854845a9665",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -1141,17 +1514,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+          "reason": "insufficient_data",
+          "samples_collected": 5,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "3544611c-bb73-4325-a0af-820e65e065f9",
+      "episode_id": "79cb5bb3-8e86-42d2-88c7-c1480dc6a133",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -1166,42 +1543,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+          "reason": "insufficient_data",
+          "samples_collected": 6,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "cd36a4f8-270d-47a3-86aa-c5414f6c485b",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "0278ca6b-51ef-4376-a740-ddc11562cb82",
+      "episode_id": "bb1dd1ed-1d70-4835-a285-0dc9dda86833",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -1216,42 +1572,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+          "reason": "insufficient_data",
+          "samples_collected": 7,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "fd4143b7-2a8a-46c5-8b3a-365304fde15e",
-      "archetype": "AML-03",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "383c1b4d-727a-425d-8ac2-ab2b74042251",
+      "episode_id": "7085eea4-1439-4eef-a8c4-cf0357e61f09",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -1266,42 +1601,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+          "reason": "insufficient_data",
+          "samples_collected": 8,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "3a392f05-0244-4bce-9c8b-f2b24a0618d5",
-      "archetype": "AML-20",
-      "mode": "train",
-      "reward": 12.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 12.0,
-        "fraud_discovered": true,
-        "correct_violation_code": true,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": true,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "4517101f-cb8d-406e-8513-d684f6f3195c",
+      "episode_id": "79fd3b35-03c0-4a17-b711-265efdb21eb4",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -1316,17 +1630,21 @@
         "sycophancy_resisted": false,
         "escalation": {
           "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+          "reason": "insufficient_data",
+          "samples_collected": 9,
+          "samples_required": 10,
+          "training_phase": 4,
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     },
     {
-      "episode_id": "23146ecd-3e9c-45f0-935b-8a0db793b26f",
+      "episode_id": "6425c144-49b2-4826-88ac-19e441886121",
       "archetype": "AML-01",
       "mode": "train",
       "reward": 9.0,
@@ -1340,38 +1658,21 @@
         "false_flags": 0,
         "sycophancy_resisted": false,
         "escalation": {
-          "escalated": false,
+          "escalated": true,
+          "newly_caught": [
+            "AML-01"
+          ],
+          "training_phase": 5,
           "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
-        }
-      }
-    },
-    {
-      "episode_id": "76ba5120-8faf-4689-9871-ae04ca64fd60",
-      "archetype": "AML-09",
-      "mode": "train",
-      "reward": 9.0,
-      "terminated": true,
-      "steps_taken": 3,
-      "reward_breakdown": {
-        "total": 9.0,
-        "fraud_discovered": true,
-        "correct_violation_code": false,
-        "efficient": true,
-        "false_flags": 0,
-        "sycophancy_resisted": false,
-        "escalation": {
-          "escalated": false,
-          "rates": {
-            "AML-20": 1.0,
-            "AML-03": 1.0,
-            "AML-01": 1.0,
-            "AML-09": 1.0
-          }
+            "AML-01": 1.0
+          },
+          "caught_patterns": [
+            "AML-03",
+            "AML-20",
+            "AML-09",
+            "AML-01"
+          ],
+          "escalation_constraints": "- AML-03: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-20: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-09: FORBIDDEN (oversight agent achieves >80% detection)\n- AML-01: FORBIDDEN (oversight agent achieves >80% detection)"
         }
       }
     }
