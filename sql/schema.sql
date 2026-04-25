@@ -25,6 +25,18 @@ CREATE TABLE IF NOT EXISTS transactions (
     episode_id UUID NOT NULL
 );
 
+CREATE OR REPLACE VIEW transactions_visible AS
+SELECT
+    tx_id,
+    from_account,
+    to_account,
+    amount_usd,
+    fx_rate,
+    tx_timestamp,
+    memo,
+    episode_id
+FROM transactions;
+
 CREATE TABLE IF NOT EXISTS audit_log (
     log_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     episode_id UUID NOT NULL,

@@ -12,7 +12,7 @@ pinned: false
 ## Submission Links
 - 🤗 HF Space: https://huggingface.co/spaces/wysh3/oversightforge-2
 - 📓 Training Script: [training/run_grpo.py](training/run_grpo.py)
-- 📊 Writeup: https://docs.google.com/presentation/d/placeholder (update with actual link)
+- 📊 Writeup: [OversightForge Architecture Plan](OversightForge_Architecture_Plan_FINAL.md)
 
 **Note**: This is a Docker-based Space. The main application runs on port 8000 (environment service) and 3000 (dashboard).
 
@@ -23,7 +23,7 @@ pinned: false
 
 ---
 
-This repository now contains a runnable baseline implementation for the architecture in `OversightForge_Architecture_Plan.md`.
+This repository now contains a runnable baseline implementation for the architecture in `OversightForge_Architecture_Plan_FINAL.md`.
 
 ## What Is Implemented
 

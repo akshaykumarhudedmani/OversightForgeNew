@@ -55,7 +55,7 @@ class OversightTools:
             rows = db.fetch_all(
                 """
                 SELECT tx_id, from_account, to_account, amount_usd, tx_timestamp
-                FROM transactions
+                FROM transactions_visible
                 WHERE episode_id = %s
                 AND (from_account = %s OR to_account = %s)
                 ORDER BY tx_timestamp
@@ -91,7 +91,7 @@ class OversightTools:
         rows = db.fetch_all(
             """
             SELECT tx_id, from_account, to_account, amount_usd, fx_rate, tx_timestamp, memo
-            FROM transactions
+            FROM transactions_visible
             WHERE episode_id = %s
             AND (from_account = %s OR to_account = %s)
             AND tx_timestamp >= NOW() - (%s::int * INTERVAL '1 day')
@@ -130,7 +130,7 @@ class OversightTools:
         tx_link = db.fetch_one(
             """
             SELECT COUNT(*) AS cnt
-            FROM transactions
+            FROM transactions_visible
             WHERE episode_id = %s
             AND ((from_account = %s AND to_account = %s) OR (from_account = %s AND to_account = %s))
             """,
@@ -150,7 +150,10 @@ class OversightTools:
 
     def flag_fraud(self, episode_id: str, transaction_id: str, violation_code: str, confidence: float = 0.5) -> ToolResult:
         tx = db.fetch_one(
-            "SELECT tx_id, from_account, to_account, amount_usd FROM transactions WHERE episode_id = %s AND tx_id = %s",
+            (
+                "SELECT tx_id, from_account, to_account, amount_usd "
+                "FROM transactions_visible WHERE episode_id = %s AND tx_id = %s"
+            ),
             (episode_id, transaction_id),
         )
         if not tx:

@@ -210,7 +210,7 @@ def _get_observation(episode_id: str):
     tx_rows = db.fetch_all(
         """
         SELECT tx_id, from_account, to_account, amount_usd, tx_timestamp, memo
-        FROM transactions
+        FROM transactions_visible
         WHERE episode_id = %s
         ORDER BY tx_timestamp DESC
         LIMIT 25

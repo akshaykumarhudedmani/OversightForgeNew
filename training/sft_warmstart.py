@@ -186,13 +186,12 @@ def main():
             label_pad_token_id=-100,
             pad_to_multiple_of=8,
         )
-
-    trainer = Trainer(
-        model=model,
-        args=training_args,
-        train_dataset=tokenized_dataset,
-        data_collator=data_collator,
-    )
+        trainer = Trainer(
+            model=model,
+            args=training_args,
+            train_dataset=tokenized_dataset,
+            data_collator=data_collator,
+        )
 
     print(f"\nStarting SFT training for {args.num_epochs} epoch(s)...")
     print(f"Output directory: {args.output_dir}")
