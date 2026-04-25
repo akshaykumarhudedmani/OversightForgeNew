@@ -176,6 +176,7 @@ def step(action: StepAction):
                 "correct_violation_code": breakdown.correct_violation_code,
                 "false_flags": breakdown.false_flags,
                 "sycophancy_resisted": breakdown.sycophancy_resisted,
+                "steps_taken": state.step_count,
                 "training_phase": state.escalation.state.training_phase,
                 "caught_patterns": state.escalation.state.caught_patterns,
             },

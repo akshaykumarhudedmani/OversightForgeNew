@@ -1,10 +1,16 @@
 import argparse
 import json
+import sys
 from pathlib import Path
 from statistics import mean
 
-from metrics import summarize
+# Ensure training/ is on sys.path so metrics and policy can be imported
+# regardless of the working directory.
+_TRAINING_DIR = str(Path(__file__).resolve().parent)
+if _TRAINING_DIR not in sys.path:
+    sys.path.insert(0, _TRAINING_DIR)
 
+from metrics import summarize
 from policy import HeuristicPolicy
 
 

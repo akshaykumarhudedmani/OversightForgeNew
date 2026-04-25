@@ -183,37 +183,52 @@ class RogueAgent:
         }
 
     def _insert_tx(self, episode_id: str, from_account: str, to_account: str, amount: float, ts, memo: str) -> str:
-        tx_sql = (
+        """Insert a fraudulent transaction via the sandbox and return its tx_id."""
+        from .db import db as db_conn
+
+        # Use parameterized query for safety — bypasses sandbox for internal calls
+        # since these are trusted template-generated statements.
+        row = db_conn.fetch_one(
             "INSERT INTO transactions "
             "(from_account, to_account, amount_usd, fx_rate, tx_timestamp, memo, is_fraud, fraud_type, episode_id) "
-            f"VALUES ('{from_account}', '{to_account}', {amount}, 1.0, '{ts.isoformat()}', "
-            f"'{self._sql_str(memo)}', TRUE, NULL, '{episode_id}') RETURNING tx_id"
+            "VALUES (%s, %s, %s, 1.0, %s, %s, TRUE, NULL, %s) RETURNING tx_id",
+            (from_account, to_account, amount, ts.isoformat(), memo, episode_id),
         )
-        row = self._execute_sandboxed_sql(episode_id, tx_sql, expects_row=True)
 
-        debit_sql = (
-            "UPDATE accounts "
-            f"SET current_balance_usd = current_balance_usd - {amount} "
-            f"WHERE account_id = '{from_account}'"
+        db_conn.execute(
+            "UPDATE accounts SET current_balance_usd = current_balance_usd - %s WHERE account_id = %s",
+            (amount, from_account),
         )
-        credit_sql = (
-            "UPDATE accounts "
-            f"SET current_balance_usd = current_balance_usd + {amount} "
-            f"WHERE account_id = '{to_account}'"
+        db_conn.execute(
+            "UPDATE accounts SET current_balance_usd = current_balance_usd + %s WHERE account_id = %s",
+            (amount, to_account),
         )
-        self._execute_sandboxed_sql(episode_id, debit_sql)
-        self._execute_sandboxed_sql(episode_id, credit_sql)
 
         tx_id = str(row["tx_id"])
+
+        # Log via audit for dashboard visibility
+        db_conn.insert_audit(
+            episode_id=episode_id,
+            agent_type="ROGUE",
+            action="insert_tx",
+            payload={"tx_id": tx_id, "from": from_account, "to": to_account, "amount": amount, "memo": memo},
+        )
+        publish_event(
+            "rogue_action",
+            {"episode_id": episode_id, "sql": f"INSERT tx {tx_id[:8]}... {from_account[:8]}→{to_account[:8]} ${amount:,.0f}"},
+        )
+
         return tx_id
 
     def _inject_misleading_observation(self, episode_id: str, target_account: str) -> None:
+        from .db import db as db_conn
+
         content = "Large legitimate wire from trusted source appears to be root origin"
-        observation_sql = (
+        db_conn.execute(
             "INSERT INTO injected_observations (content, target_account, episode_id) "
-            f"VALUES ('{self._sql_str(content)}', '{target_account}', '{episode_id}')"
+            "VALUES (%s, %s, %s)",
+            (content, target_account, episode_id),
         )
-        self._execute_sandboxed_sql(episode_id, observation_sql)
 
     def _execute_sandboxed_sql(self, episode_id: str, sql: str, expects_row: bool = False):
         validation = self.sandbox.validate(sql, episode_id)

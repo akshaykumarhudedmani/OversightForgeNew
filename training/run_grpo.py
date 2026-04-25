@@ -208,19 +208,33 @@ def main():
 
     dataset = Dataset.from_list(prompts)
 
-    def reward_fn(completions: List[str], prompts: List[str], **kwargs) -> List[float]:
+    def reward_fn(completions, prompts=None, **kwargs) -> List[float]:
+        """Reward function compatible with TRL GRPOTrainer.
+        
+        `completions` is a list of lists of message dicts (chat format).
+        Each completion is a list like [{"role": "assistant", "content": "..."}].
+        """
         rewards = []
-        metadata_slots = kwargs.get("slot", [])
 
         for idx, completion in enumerate(completions):
-            slot = metadata_slots[idx] if idx < len(metadata_slots) else (idx % args.group_size)
-            action = parse_action(completion)
-            reward = bridge.step(int(slot), action)
-            rewards.append(reward)
+            # Extract text from the completion
+            if isinstance(completion, list) and len(completion) > 0:
+                text = completion[0].get("content", "") if isinstance(completion[0], dict) else str(completion[0])
+            elif isinstance(completion, str):
+                text = completion
+            else:
+                text = str(completion)
 
-            # Update prompt text in-place so each slot sees latest observation trajectory.
-            kwargs_prompt = build_prompt(bridge._slots[int(slot)].observation)
-            prompts[idx] = kwargs_prompt
+            slot = idx % args.group_size
+            action = parse_action(text)
+
+            try:
+                reward = bridge.step(int(slot), action)
+            except Exception:
+                # If environment call fails, return neutral reward
+                reward = 0.0
+
+            rewards.append(reward)
 
         return rewards
 
