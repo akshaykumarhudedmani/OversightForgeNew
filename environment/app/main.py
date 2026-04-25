@@ -15,6 +15,45 @@ from .tools import OversightTools
 app = FastAPI(title="OversightForge 2.0 Environment", version="0.1.0")
 
 
+@app.on_event("startup")
+def startup_event():
+    # Self-patch the DB function on startup to ensure advisory locks are present.
+    # This is critical for HF Spaces where the DB is persistent but code is redeployed.
+    sql = """
+    CREATE OR REPLACE FUNCTION restore_episode_snapshot() RETURNS void AS $$
+    BEGIN
+        -- Acquire a transaction-scoped advisory lock so concurrent /reset calls
+        -- queue up and execute serially instead of racing on DELETE + INSERT.
+        -- The lock is automatically released when this transaction commits/rolls back.
+        PERFORM pg_advisory_xact_lock(8675309);
+
+        -- Delete in proper order: child tables first, then parent tables
+        DELETE FROM injected_observations;
+        DELETE FROM audit_log;
+        DELETE FROM episode_ground_truth;
+        DELETE FROM episode_results;
+        DELETE FROM transactions;
+        DELETE FROM accounts;
+
+        -- Repopulate from baseline
+        INSERT INTO accounts (
+            account_id, owner_name, jurisdiction, account_type,
+            is_beneficial_owner_verified, opening_balance_usd, current_balance_usd
+        )
+        SELECT 
+            b.account_id, b.owner_name, b.jurisdiction, b.account_type,
+            b.is_beneficial_owner_verified, b.opening_balance_usd, b.opening_balance_usd
+        FROM baseline_accounts b
+        ON CONFLICT (account_id) DO NOTHING;
+    END;
+    $$ LANGUAGE plpgsql;
+    """
+    try:
+        db.execute(sql)
+    except Exception as e:
+        print(f"CRITICAL: Failed to self-patch DB function: {e}")
+
+
 class RuntimeState:
     def __init__(self):
         self.current_episode_id: str | None = None
