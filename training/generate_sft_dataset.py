@@ -7,6 +7,7 @@ This is a MANDATORY prerequisite before GRPO training. Without it, Qwen2.5
 explores randomly against noise, reward stays at zero, gradients flatline.
 """
 
+import argparse
 import uuid
 import json
 import os

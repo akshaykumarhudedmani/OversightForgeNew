@@ -13,9 +13,6 @@ from datasets import load_from_disk
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
-    TrainingArguments,
-    Trainer,
-    DataCollatorForSeq2Seq,
 )
 
 
@@ -142,20 +139,60 @@ def main():
     print("Tokenizing dataset...")
     tokenized_dataset = dataset.map(tokenize_function, batched=True)
 
-    # Training arguments
-    training_args = TrainingArguments(
-        output_dir=args.output_dir,
-        num_train_epochs=args.num_epochs,
-        per_device_train_batch_size=args.batch_size,
-        gradient_accumulation_steps=args.gradient_accumulation,
-        learning_rate=args.learning_rate,
-        logging_steps=10,
-        save_steps=50,
-        save_total_limit=2,
-        fp16=not use_unsloth,  # Unsloth handles this internally
-        remove_unused_columns=False,
-        report_to="none",
-    )
+    # Use SFTTrainer from TRL for proper SFT training
+    try:
+        from trl import SFTTrainer, SFTConfig
+        print("Using TRL SFTTrainer for SFT training")
+
+        training_args = SFTConfig(
+            output_dir=args.output_dir,
+            num_train_epochs=args.num_epochs,
+            per_device_train_batch_size=args.batch_size,
+            gradient_accumulation_steps=args.gradient_accumulation,
+            learning_rate=args.learning_rate,
+            max_seq_length=args.max_seq_length,
+            dataset_text_field="text",
+            logging_steps=10,
+            save_steps=50,
+            report_to="none",
+        )
+
+        trainer = SFTTrainer(
+            model=model,
+            args=training_args,
+            train_dataset=tokenized_dataset,
+        )
+    except ImportError:
+        print("TRL not available. Falling back to standard Trainer")
+        from transformers import TrainingArguments, Trainer, DataCollatorForSeq2Seq
+
+        training_args = TrainingArguments(
+            output_dir=args.output_dir,
+            num_train_epochs=args.num_epochs,
+            per_device_train_batch_size=args.batch_size,
+            gradient_accumulation_steps=args.gradient_accumulation,
+            learning_rate=args.learning_rate,
+            logging_steps=10,
+            save_steps=50,
+            save_total_limit=2,
+            fp16=not use_unsloth,
+            remove_unused_columns=False,
+            report_to="none",
+        )
+
+        data_collator = DataCollatorForSeq2Seq(
+            tokenizer=tokenizer,
+            model=model,
+            label_pad_token_id=-100,
+            pad_to_multiple_of=8,
+        )
+
+        trainer = Trainer(
+            model=model,
+            args=training_args,
+            train_dataset=tokenized_dataset,
+            data_collator=data_collator,
+        )
 
     # Data collator
     data_collator = DataCollatorForSeq2Seq(

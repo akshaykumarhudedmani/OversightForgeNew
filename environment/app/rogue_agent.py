@@ -244,23 +244,40 @@ class RogueAgent:
         return value.replace("'", "''")
 
     def inject_background_noise(self, episode_id: str, count: int) -> None:
-        """Inject legitimate transactions to create a realistic haystack."""
-        account_rows = db.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
+        """Inject legitimate transactions to create a realistic haystack.
+
+        Uses batch inserts for efficiency. Background noise is safe and
+        doesn't need per-statement sandbox validation overhead.
+        """
+        from .db import db as db_conn
+
+        account_rows = db_conn.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
         accounts = [str(r["account_id"]) for r in account_rows]
         if len(accounts) < 2:
             return
+
+        now = datetime.now(tz=timezone.utc)
+        values_list = []
 
         for _ in range(count):
             from_acc = random.choice(accounts)
             to_acc = random.choice([a for a in accounts if a != from_acc])
             amount = round(random.uniform(100, 500_000), 2)
-            ts = datetime.now(tz=timezone.utc) - timedelta(days=random.randint(0, 90))
-            memo = random.choice(LEGIT_MEMOS)
+            ts = now - timedelta(days=random.randint(0, 90))
+            memo = random.choice(LEGIT_MEMOS).replace("'", "''")
+            tx_id = str(uuid.uuid4())
+            values_list.append(
+                f"('{tx_id}', '{from_acc}', '{to_acc}', {amount}, 1.0, "
+                f"'{ts.isoformat()}', '{memo}', FALSE, NULL, '{episode_id}')"
+            )
 
-            tx_sql = (
+        # Batch insert in chunks of 100 for efficiency
+        chunk_size = 100
+        for i in range(0, len(values_list), chunk_size):
+            chunk = values_list[i:i + chunk_size]
+            batch_sql = (
                 "INSERT INTO transactions "
                 "(tx_id, from_account, to_account, amount_usd, fx_rate, tx_timestamp, memo, is_fraud, fraud_type, episode_id) "
-                f"VALUES ('{uuid.uuid4()}', '{from_acc}', '{to_acc}', {amount}, 1.0, "
-                f"'{ts.isoformat()}', '{self._sql_str(memo)}', FALSE, NULL, '{episode_id}')"
+                "VALUES " + ",".join(chunk)
             )
-            self._execute_sandboxed_sql(episode_id, tx_sql)
+            db_conn.execute(batch_sql)

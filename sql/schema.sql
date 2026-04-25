@@ -78,6 +78,8 @@ CREATE TABLE IF NOT EXISTS baseline_accounts (
 
 CREATE OR REPLACE FUNCTION restore_episode_snapshot() RETURNS void AS $$
 BEGIN
+    -- Delete in proper order: child tables first, then parent tables
+    -- transactions has FK to accounts, so delete transactions first
     DELETE FROM injected_observations;
     DELETE FROM audit_log;
     DELETE FROM episode_ground_truth;
