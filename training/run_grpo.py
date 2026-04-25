@@ -118,7 +118,7 @@ def parse_action(text: str) -> Dict[str, Any]:
 def main():
     parser = argparse.ArgumentParser(description="Online GRPO trainer for OversightForge")
     parser.add_argument("--base-url", default="http://localhost:8000")
-    parser.add_argument("--model", default="unsloth/Qwen2.5-7B-Instruct")
+    parser.add_argument("--model", default="LiquidAI/LFM2.5-1.2B-Instruct")
     parser.add_argument("--output-dir", default="artifacts/grpo")
     parser.add_argument("--train-steps", type=int, default=200)
     parser.add_argument("--group-size", type=int, default=4)
@@ -176,8 +176,8 @@ def main():
         model = FastLanguageModel.get_peft_model(
             model,
             r=args.lora_r,
-            target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
-                          "gate_proj", "up_proj", "down_proj"],
+            target_modules=["q_proj", "k_proj", "v_proj", "out_proj", 
+                          "in_proj", "w1", "w2", "w3"],
             lora_alpha=args.lora_alpha,
             lora_dropout=0,
             bias="none",

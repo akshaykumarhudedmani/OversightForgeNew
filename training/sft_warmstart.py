@@ -16,34 +16,25 @@ from transformers import (
 )
 
 
-def format_messages_for_training(example):
-    """Format conversation messages into training text."""
+def format_messages_for_training(example, tokenizer):
+    """Use tokenizer's actual chat template — not hardcoded tokens."""
     messages = example.get("messages", [])
-    if not messages:
-        return {"text": ""}
-
-    formatted = ""
-    for msg in messages:
-        role = msg.get("role", "user")
-        content = msg.get("content", "")
-
-        if role == "system":
-            formatted += f"<|system|>\n{content}\n"
-        elif role == "user":
-            formatted += f"<|user|>\n{content}\n"
-        elif role == "assistant":
-            formatted += f"<|assistant|>\n{content}\n"
-        elif role == "tool":
-            formatted += f"<|tool|>\n{content}\n"
-
-    formatted += "<|endoftext|>"
-    return {"text": formatted}
+    # Remove 'tool' role messages — most tokenizers don't support it natively
+    clean = [m for m in messages if m["role"] in ("system", "user", "assistant")]
+    # Apply model's real chat template
+    try:
+        text = tokenizer.apply_chat_template(
+            clean, tokenize=False, add_generation_prompt=False
+        )
+    except Exception:
+        text = "\n".join(f"{m['role']}: {m['content']}" for m in clean)
+    return {"text": text}
 
 
 def main():
     parser = argparse.ArgumentParser(description="SFT warm-start trainer for OversightForge")
     parser.add_argument("--dataset", default="./sft_data", help="Path to SFT dataset")
-    parser.add_argument("--model", default="unsloth/Qwen2.5-7B-Instruct", help="Base model")
+    parser.add_argument("--model", default="LiquidAI/LFM2.5-1.2B-Instruct", help="Base model")
     parser.add_argument("--output-dir", default="./sft_checkpoint", help="Output checkpoint directory")
     parser.add_argument("--num-epochs", type=int, default=1, help="Number of training epochs")
     parser.add_argument("--batch-size", type=int, default=1, help="Per-device batch size")
@@ -63,9 +54,7 @@ def main():
     dataset = load_from_disk(args.dataset)
     print(f"Loaded {len(dataset)} training examples")
 
-    # Format dataset for training
-    print("Formatting messages for training...")
-    dataset = dataset.map(format_messages_for_training)
+    # dataset = dataset.map(format_messages_for_training) # Moved after tokenizer loading
 
     # Try to use Unsloth for efficient training
     use_unsloth = args.use_unsloth
@@ -91,8 +80,8 @@ def main():
         model = FastLanguageModel.get_peft_model(
             model,
             r=16,
-            target_modules=["q_proj", "k_proj", "v_proj", "o_proj",
-                          "gate_proj", "up_proj", "down_proj"],
+            target_modules=["q_proj", "k_proj", "v_proj", "out_proj", 
+                          "in_proj", "w1", "w2", "w3"],
             lora_alpha=16,
             lora_dropout=0,
             bias="none",
@@ -127,17 +116,9 @@ def main():
                 torch_dtype=torch.float16,
             )
 
-    # Tokenize dataset
-    def tokenize_function(examples):
-        return tokenizer(
-            examples["text"],
-            truncation=True,
-            max_length=args.max_seq_length,
-            padding="max_length",
-        )
-
-    print("Tokenizing dataset...")
-    tokenized_dataset = dataset.map(tokenize_function, batched=True)
+    # Format dataset for training using the loaded tokenizer
+    print("Formatting messages for training...")
+    dataset = dataset.map(lambda x: format_messages_for_training(x, tokenizer))
 
     # Use SFTTrainer from TRL for proper SFT training
     try:
@@ -160,7 +141,7 @@ def main():
         trainer = SFTTrainer(
             model=model,
             args=training_args,
-            train_dataset=tokenized_dataset,
+            train_dataset=dataset,
         )
     except ImportError:
         print("TRL not available. Falling back to standard Trainer")
@@ -189,7 +170,7 @@ def main():
         trainer = Trainer(
             model=model,
             args=training_args,
-            train_dataset=tokenized_dataset,
+            train_dataset=dataset,
             data_collator=data_collator,
         )
 
