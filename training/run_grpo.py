@@ -218,16 +218,12 @@ def main():
 
     dataset = Dataset.from_list(prompts)
 
-    def reward_fn(completions, prompts=None, **kwargs) -> List[float]:
-        """Reward function compatible with TRL GRPOTrainer.
-        
-        `completions` is a list of lists of message dicts (chat format).
-        Each completion is a list like [{"role": "assistant", "content": "..."}].
-        """
-        rewards = []
+    from concurrent.futures import ThreadPoolExecutor
 
-        for idx, completion in enumerate(completions):
-            # Extract text from the completion
+    def reward_fn(completions, prompts=None, **kwargs) -> List[float]:
+        """Reward function compatible with TRL GRPOTrainer."""
+        
+        def process_completion(idx, completion):
             if isinstance(completion, list) and len(completion) > 0:
                 text = completion[0].get("content", "") if isinstance(completion[0], dict) else str(completion[0])
             elif isinstance(completion, str):
@@ -239,12 +235,12 @@ def main():
             action = parse_action(text)
 
             try:
-                reward = bridge.step(int(slot), action)
+                return bridge.step(int(slot), action)
             except Exception:
-                # If environment call fails, return neutral reward
-                reward = 0.0
+                return 0.0
 
-            rewards.append(reward)
+        with ThreadPoolExecutor(max_workers=len(completions)) as executor:
+            rewards = list(executor.map(lambda x: process_completion(x[0], x[1]), enumerate(completions)))
 
         return rewards
 
