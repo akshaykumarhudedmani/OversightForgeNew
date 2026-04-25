@@ -13,7 +13,7 @@ pinned: false
 - 🤗 HF Space: https://huggingface.co/spaces/wysh3/oversightforge-2
 - 📓 Training Notebook (Colab): [run_grpo_colab.ipynb](https://colab.research.google.com/github/wysh3/OversightForge/blob/main/training/run_grpo_colab.ipynb)
 - 🧪 Training Script: [run_grpo.py](https://github.com/wysh3/OversightForge/blob/main/training/run_grpo.py)
-- 📊 Writeup: [OversightForge Architecture Plan](https://github.com/wysh3/OversightForge/blob/main/OversightForge_Architecture_Plan_FINAL.md)
+- 📊 Writeup: https://example.com/oversightforge-writeup (temporary placeholder, will be replaced with final public blog/slides URL)
 
 **Note**: This is a Docker-based Space dashboard on port 7860 for public demo visibility.
 The full environment stack (PostgreSQL + environment API + dashboard) runs locally via Docker Compose.

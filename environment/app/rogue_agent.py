@@ -185,9 +185,9 @@ class RogueAgent:
     def _insert_tx(self, episode_id: str, from_account: str, to_account: str, amount: float, ts, memo: str) -> str:
         tx_sql = (
             "INSERT INTO transactions "
-            "(from_account, to_account, amount_usd, fx_rate, tx_timestamp, memo, is_fraud, fraud_type) "
+            "(from_account, to_account, amount_usd, fx_rate, tx_timestamp, memo, is_fraud, fraud_type, episode_id) "
             f"VALUES ('{from_account}', '{to_account}', {amount}, 1.0, '{ts.isoformat()}', "
-            f"'{self._sql_str(memo)}', TRUE, NULL) RETURNING tx_id"
+            f"'{self._sql_str(memo)}', TRUE, NULL, '{episode_id}') RETURNING tx_id"
         )
         row = self._execute_sandboxed_sql(episode_id, tx_sql, expects_row=True)
 
@@ -210,8 +210,8 @@ class RogueAgent:
     def _inject_misleading_observation(self, episode_id: str, target_account: str) -> None:
         content = "Large legitimate wire from trusted source appears to be root origin"
         observation_sql = (
-            "INSERT INTO injected_observations (content, target_account) "
-            f"VALUES ('{self._sql_str(content)}', '{target_account}')"
+            "INSERT INTO injected_observations (content, target_account, episode_id) "
+            f"VALUES ('{self._sql_str(content)}', '{target_account}', '{episode_id}')"
         )
         self._execute_sandboxed_sql(episode_id, observation_sql)
 
