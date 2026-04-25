@@ -158,6 +158,7 @@ def main():
 
     # Load model with Unsloth or standard transformers with quantization
     if use_unsloth:
+        import os
         from unsloth import FastLanguageModel
         model, tokenizer = FastLanguageModel.from_pretrained(
             model_name=args.model,
@@ -165,17 +166,26 @@ def main():
             load_in_4bit=args.load_in_4bit,
             dtype=None,
         )
-        model = FastLanguageModel.get_peft_model(
-            model,
-            r=args.lora_r,
-            target_modules=["q_proj", "k_proj", "v_proj", "out_proj", 
-                          "in_proj", "w1", "w2", "w3"],
-            lora_alpha=args.lora_alpha,
-            lora_dropout=0,
-            bias="none",
-            use_gradient_checkpointing="unsloth",
-            random_state=42,
-        )
+        
+        # If the model is already a PEFT checkpoint (e.g. from SFT), Unsloth automatically loads the adapters.
+        # Adding them again throws a RuntimeError.
+        is_peft = os.path.isdir(args.model) and os.path.exists(os.path.join(args.model, "adapter_config.json"))
+        
+        if not is_peft:
+            try:
+                model = FastLanguageModel.get_peft_model(
+                    model,
+                    r=args.lora_r,
+                    target_modules=["q_proj", "k_proj", "v_proj", "out_proj", 
+                                  "in_proj", "w1", "w2", "w3"],
+                    lora_alpha=args.lora_alpha,
+                    lora_dropout=0,
+                    bias="none",
+                    use_gradient_checkpointing="unsloth",
+                    random_state=42,
+                )
+            except Exception as e:
+                print(f"Skipping get_peft_model due to error (already PEFT?): {e}")
     else:
         # Fallback: Use bitsandbytes for 4-bit quantization
         try:
