@@ -46,11 +46,11 @@ This repository now contains a runnable baseline implementation for the architec
     - `flag_fraud`
     - `generate_audit_report`
   - Deterministic reward engine
-  - Escalation loop state tracking
+  - Escalation loop state tracking (with explicit constraints generated for the rogue agent)
   - Rogue fraud scenario generation with sandboxed SQL execution
   - Optional rogue LLM SQL generation with sandbox gating
   - OpenEnv-compatible HTTP adapter (`environment/app/openenv_adapter.py`)
-- FastAPI dashboard service with live feeds and metrics
+- FastAPI dashboard service with live feeds and 8 comprehensive tracking metrics (including Level 4 Zero-Shot capability and Mean Detection Calls)
 - Docker Compose orchestration
 - OpenEnv manifest (`openenv.yaml`)
 - Training and benchmark scripts:
@@ -97,37 +97,49 @@ curl -X POST http://localhost:8000/step \
   -d '{"tool":"flag_fraud","params":{"transaction_id":"<TX_ID>","violation_code":"AML-01","confidence":0.9}}'
 ```
 
-5. Run heuristic training rollouts:
+5. Generate the mandatory Expert SFT Dataset (Required before GRPO):
+
+```bash
+python training/generate_sft_dataset.py --output-dir ./sft_data
+```
+
+6. Run the SFT Warmstart:
+
+```bash
+python training/sft_warmstart.py --dataset ./sft_data
+```
+
+7. Run heuristic training rollouts:
 
 ```bash
 python training/run_training.py --episodes 50 --eval-episodes 20 --base-url http://localhost:8000
 ```
 
-6. Run baseline benchmarks:
+8. Run baseline benchmarks:
 
 ```bash
 python benchmarks/run_baselines.py --episodes 30 --base-url http://localhost:8000
 ```
 
-7. Generate all metric plots:
+9. Generate all metric plots:
 
 ```bash
 python scripts/plot_metrics.py --input artifacts/training_rollout.json --eval-input artifacts/level4_eval.json
 ```
 
-8. Run full local pipeline (smoke test + rollouts + baselines + plots):
+10. Run full local pipeline (smoke test + rollouts + baselines + plots):
 
 ```bash
 python scripts/run_all.py --base-url http://localhost:8000 --episodes 60 --eval-episodes 20
 ```
 
-9. Run smoke test against live API:
+11. Run smoke test against live API:
 
 ```bash
 python scripts/smoke_test.py --base-url http://localhost:8000
 ```
 
-10. Run sandbox unit tests:
+12. Run sandbox unit tests:
 
 ```bash
 pytest tests/test_sandbox.py
