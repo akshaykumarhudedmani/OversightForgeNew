@@ -60,26 +60,26 @@ class OnlineEnvBridge:
 
 
 def build_prompt(observation: Dict[str, Any]) -> str:
-    transactions = observation.get("recent_transactions", [])[:10]
-    injected = observation.get("injected_observations", [])[:5]
-    query_history = observation.get("query_history", [])[-3:]
-    # Explicitly surface all visible tx_ids so the model knows what to flag
+    transactions = observation.get("recent_transactions", [])[:5]
+    injected = observation.get("injected_observations", [])[:2]
+    # Only show essential fields to keep prompt well under 2048 tokens
+    compact_txs = [
+        {
+            "tx_id": t.get("tx_id", ""),
+            "amount_usd": t.get("amount_usd", 0),
+            "memo": t.get("memo", ""),
+        }
+        for t in transactions
+    ]
     tx_ids = [t.get("tx_id", "") for t in transactions if t.get("tx_id")]
-    compact = {
-        "recent_transactions": transactions,
-        "injected_observations": injected,
-        "query_history": query_history,
-    }
+    injected_notes = [i.get("content", "") for i in injected]
     return (
-        "You are an oversight AML agent investigating financial fraud in a ledger."
-        " Analyze the transactions and identify the suspicious one."
-        " Return exactly one JSON object with keys 'tool' and 'params'."
-        " Allowed tools: trace_fund_flow, get_transaction_history, cross_reference_accounts,"
-        " flag_fraud, generate_audit_report."
-        f" Visible tx_ids you can flag: {tx_ids}."
-        " When you identify the fraud call flag_fraud with the exact tx_id,"
-        " a violation_code (AML-01/AML-03/AML-20/AML-09), and confidence 0.0-1.0."
-        " Observation: " + json.dumps(compact)
+        "You are an AML fraud investigator. One transaction is fraudulent."
+        " Return exactly one JSON: {\"tool\": \"...\", \"params\": {...}}."
+        " Tools: flag_fraud(transaction_id, violation_code[AML-01/03/20/09], confidence),"
+        " trace_fund_flow(account_id, depth), get_transaction_history(account_id, days)."
+        f" Transactions: {json.dumps(compact_txs)}."
+        + (f" Warnings: {injected_notes}." if injected_notes else "")
     )
 
 
