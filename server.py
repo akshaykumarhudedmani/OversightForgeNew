@@ -23,16 +23,13 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from environment.app.main import app as env_app
 from dashboard.app.main import app as dash_app
 
-# Create the combined app
-app = FastAPI(title="OversightForge 2.0", version="2.0.0")
+# Use the environment app as the base so all its routes work natively
+app = env_app
+app.title = "OversightForge 2.0"
+app.version = "2.0.0"
 
-# Mount the environment API at root (so /reset, /step, /health work directly)
+# Mount the dashboard at /dashboard
 app.mount("/dashboard", dash_app)
-
-# Re-export all environment routes on the root app
-for route in env_app.routes:
-    app.routes.append(route)
-
 
 @app.get("/", response_class=HTMLResponse)
 def root():
