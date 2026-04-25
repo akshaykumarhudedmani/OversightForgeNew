@@ -132,7 +132,7 @@ def main():
     parser.add_argument("--train-steps", type=int, default=200)
     parser.add_argument("--group-size", type=int, default=4)
     parser.add_argument("--max-prompt-length", type=int, default=4096)
-    parser.add_argument("--max-completion-length", type=int, default=256)
+    parser.add_argument("--max-completion-length", type=int, default=96)
     parser.add_argument("--use-unsloth", action="store_true", default=True, help="Use Unsloth for efficient training")
     parser.add_argument("--load-in-4bit", action="store_true", default=False, help="Use 4-bit quantization")
     parser.add_argument("--lora-r", type=int, default=16, help="LoRA rank")
