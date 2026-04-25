@@ -187,22 +187,6 @@ def main():
             pad_to_multiple_of=8,
         )
 
-        trainer = Trainer(
-            model=model,
-            args=training_args,
-            train_dataset=tokenized_dataset,
-            data_collator=data_collator,
-        )
-
-    # Data collator
-    data_collator = DataCollatorForSeq2Seq(
-        tokenizer=tokenizer,
-        model=model,
-        label_pad_token_id=-100,
-        pad_to_multiple_of=8,
-    )
-
-    # Initialize trainer
     trainer = Trainer(
         model=model,
         args=training_args,
