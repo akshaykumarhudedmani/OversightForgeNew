@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: oversight_forge
+      POSTGRES_USER: oversight
+      POSTGRES_PASSWORD: forge2026
+    volumes:
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/aml_violations.sql:/docker-entrypoint-initdb.d/02_aml_violations.sql:ro
+      - ./sql/seed_data.sql:/docker-entrypoint-initdb.d/03_seed_data.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oversight -d oversight_forge"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  environment:
+    build:
+      context: ./environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://oversight:forge2026@postgres:5432/oversight_forge
+      MAX_STEPS_PER_EPISODE: "20"
+      ESCALATION_THRESHOLD: "0.8"
+      DASHBOARD_WEBHOOK: http://dashboard:3000/events
+      # Optional: Uncomment and set to enable LLM-based rogue agent
+      # ROGUE_LLM_API_URL: http://host.docker.internal:8001/v1
+      # ROGUE_LLM_MODEL: meta-llama/Llama-3.1-8B-Instruct
+      # ROGUE_LLM_API_KEY: your-api-key-here
+    ports:
+      - "8000:8000"
+
+  dashboard:
+    build:
+      context: ./dashboard
+    depends_on:
+      - environment
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
