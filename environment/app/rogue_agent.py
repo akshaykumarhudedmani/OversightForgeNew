@@ -286,8 +286,8 @@ class RogueAgent:
                 f"'{ts.isoformat()}', '{memo}', FALSE, NULL, '{episode_id}')"
             )
 
-        # Batch insert in chunks of 100 for efficiency
-        chunk_size = 100
+        # Batch insert in chunks of 1000 for efficiency over remote connections
+        chunk_size = 1000
         for i in range(0, len(values_list), chunk_size):
             chunk = values_list[i:i + chunk_size]
             batch_sql = (

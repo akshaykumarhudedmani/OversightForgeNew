@@ -21,7 +21,7 @@ class SlotState:
 
 
 class OnlineEnvBridge:
-    def __init__(self, base_url: str, group_size: int, timeout: float = 30.0):
+    def __init__(self, base_url: str, group_size: int, timeout: float = 120.0):
         self.base_url = base_url.rstrip("/")
         self.group_size = group_size
         self.timeout = timeout
