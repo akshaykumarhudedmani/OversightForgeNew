@@ -42,7 +42,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=2e-5, help="Learning rate")
     parser.add_argument("--max-seq-length", type=int, default=4096, help="Maximum sequence length")
     parser.add_argument("--use-unsloth", action="store_true", default=True, help="Use Unsloth for efficient training")
-    parser.add_argument("--load-in-4bit", action="store_true", default=True, help="Use 4-bit quantization")
+    parser.add_argument("--load-in-4bit", action="store_true", default=False, help="Use 4-bit quantization")
     args = parser.parse_args()
 
     print(f"Loading SFT dataset from {args.dataset}...")

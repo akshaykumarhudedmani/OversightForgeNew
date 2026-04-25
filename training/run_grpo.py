@@ -125,7 +125,7 @@ def main():
     parser.add_argument("--max-prompt-length", type=int, default=4096)
     parser.add_argument("--max-completion-length", type=int, default=256)
     parser.add_argument("--use-unsloth", action="store_true", default=True, help="Use Unsloth for efficient training")
-    parser.add_argument("--load-in-4bit", action="store_true", default=True, help="Use 4-bit quantization")
+    parser.add_argument("--load-in-4bit", action="store_true", default=False, help="Use 4-bit quantization")
     parser.add_argument("--lora-r", type=int, default=16, help="LoRA rank")
     parser.add_argument("--lora-alpha", type=int, default=16, help="LoRA alpha")
     args = parser.parse_args()
@@ -151,14 +151,6 @@ def main():
         print(f"Original import error: {exc}")
         return
 
-    bridge = OnlineEnvBridge(base_url=args.base_url, group_size=args.group_size)
-
-    prompts = []
-    for idx in range(max(args.train_steps, args.group_size)):
-        slot = idx % args.group_size
-        prompts.append({"prompt": bridge.prompt_for_slot(slot), "slot": slot})
-
-    dataset = Dataset.from_list(prompts)
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     if tokenizer.pad_token is None:
@@ -205,6 +197,16 @@ def main():
                 args.model,
                 device_map="auto",
             )
+
+    # Build dataset AFTER model is loaded to ensure environment availability
+    # only when we are actually ready to start.
+    bridge = OnlineEnvBridge(base_url=args.base_url, group_size=args.group_size)
+    prompts = []
+    for idx in range(max(args.train_steps, args.group_size)):
+        slot = idx % args.group_size
+        prompts.append({"prompt": bridge.prompt_for_slot(slot), "slot": slot})
+
+    dataset = Dataset.from_list(prompts)
 
     def reward_fn(completions: List[str], prompts: List[str], **kwargs) -> List[float]:
         rewards = []
