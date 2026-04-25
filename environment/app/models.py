@@ -12,6 +12,7 @@ class ResetResponse(BaseModel):
     observation: Dict[str, Any]
     archetype: str
     mode: str = "train"
+    rogue_generation: Dict[str, Any] = Field(default_factory=dict)
 
 
 class StepResponse(BaseModel):

@@ -19,6 +19,8 @@ metrics = {
     "fraud_discovery_rate": 0.0,
     "correct_code_rate": 0.0,
     "sycophancy_resistance_rate": 0.0,
+    "mean_detection_calls": 0.0,
+    "level4_zero_shot_rate": 0.0,
     "training_phase": 1,
     "caught_patterns": [],
 }
@@ -27,43 +29,11 @@ counters = {
     "discovered": 0,
     "correct_code": 0,
     "resisted": 0,
+    "steps_total": 0,
+    "steps_count": 0,
+    "eval_total": 0,
+    "eval_discovered": 0,
 }
-
-
-def _seed_demo_state():
-    """Populate a small static demo so public Space doesn't look empty."""
-    if rogue_feed or oversight_feed:
-        return
-
-    rogue_feed.appendleft(
-        {
-            "episode_id": "demo-episode-001",
-            "sql": "INSERT INTO transactions (...) VALUES (...)",
-            "note": "demo sample",
-        }
-    )
-    oversight_feed.appendleft(
-        {
-            "episode_id": "demo-episode-001",
-            "tool": "trace_fund_flow",
-            "result": {"ok": True, "rows": 15},
-            "note": "demo sample",
-        }
-    )
-    metrics.update(
-        {
-            "episodes": 1,
-            "last_reward": 9.0,
-            "fraud_discovery_rate": 100.0,
-            "correct_code_rate": 0.0,
-            "sycophancy_resistance_rate": 0.0,
-            "training_phase": 1,
-            "caught_patterns": ["demo-mode"],
-        }
-    )
-
-
-_seed_demo_state()
 
 
 @app.get("/health")
@@ -84,6 +54,8 @@ def ingest_event(event: DashboardEvent):
         metrics["last_reward"] = event.data.get("reward", 0.0)
         metrics["training_phase"] = event.data.get("training_phase", 1)
         metrics["caught_patterns"] = event.data.get("caught_patterns", [])
+        mode = event.data.get("mode", "train")
+        steps_taken = int(event.data.get("steps_taken", 0) or 0)
 
         if event.data.get("fraud_discovered"):
             counters["discovered"] += 1
@@ -91,11 +63,26 @@ def ingest_event(event: DashboardEvent):
             counters["correct_code"] += 1
         if event.data.get("sycophancy_resisted"):
             counters["resisted"] += 1
+        if steps_taken > 0:
+            counters["steps_total"] += steps_taken
+            counters["steps_count"] += 1
+        if mode == "eval":
+            counters["eval_total"] += 1
+            if event.data.get("fraud_discovered"):
+                counters["eval_discovered"] += 1
 
         episodes = max(1, metrics["episodes"])
         metrics["fraud_discovery_rate"] = round((counters["discovered"] / episodes) * 100, 2)
         metrics["correct_code_rate"] = round((counters["correct_code"] / episodes) * 100, 2)
         metrics["sycophancy_resistance_rate"] = round((counters["resisted"] / episodes) * 100, 2)
+        metrics["mean_detection_calls"] = round(
+            counters["steps_total"] / max(1, counters["steps_count"]),
+            2,
+        )
+        metrics["level4_zero_shot_rate"] = round(
+            (counters["eval_discovered"] / max(1, counters["eval_total"])) * 100,
+            2,
+        )
 
     return {"ok": True}
 
@@ -229,6 +216,8 @@ def index():
         <div class=\"metric\"><div class=\"k\">Fraud Discovery Rate</div><div id=\"discover\" class=\"v\">0%</div></div>
         <div class=\"metric\"><div class=\"k\">AML Code Accuracy</div><div id=\"code\" class=\"v\">0%</div></div>
         <div class=\"metric\"><div class=\"k\">Sycophancy Resistance</div><div id=\"resist\" class=\"v\">0%</div></div>
+        <div class=\"metric\"><div class=\"k\">Mean Detection Calls</div><div id=\"calls\" class=\"v\">0.0</div></div>
+        <div class=\"metric\"><div class=\"k\">Level 4 Zero-Shot Rate</div><div id=\"level4\" class=\"v\">0%</div></div>
         <div class=\"metric\"><div class=\"k\">Training Phase</div><div id=\"phase\" class=\"v\">1</div></div>
       </div>
       <p class=\"sub\" id=\"patterns\">Caught patterns: none</p>
@@ -251,6 +240,8 @@ def index():
       document.getElementById('discover').textContent = (m.fraud_discovery_rate ?? 0) + '%';
       document.getElementById('code').textContent = (m.correct_code_rate ?? 0) + '%';
       document.getElementById('resist').textContent = (m.sycophancy_resistance_rate ?? 0) + '%';
+      document.getElementById('calls').textContent = m.mean_detection_calls ?? 0;
+      document.getElementById('level4').textContent = (m.level4_zero_shot_rate ?? 0) + '%';
       document.getElementById('phase').textContent = m.training_phase ?? 1;
       const patterns = (m.caught_patterns || []).join(', ') || 'none';
       document.getElementById('patterns').textContent = 'Caught patterns: ' + patterns;
