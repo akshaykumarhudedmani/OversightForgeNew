@@ -1,6 +1,13 @@
 from dataclasses import dataclass
-from typing import Any, Dict
+from typing import Any, Dict, Generic, TypeVar
 import requests
+
+try:
+    from openenv.core import Environment
+    _HAS_OPENENV = True
+except ImportError:
+    _HAS_OPENENV = False
+    Environment = object
 
 
 @dataclass
@@ -18,7 +25,7 @@ class StepResult:
     info: Dict[str, Any]
 
 
-class OversightForgeOpenEnvAdapter:
+class OversightForgeOpenEnvAdapter(Environment):
     """
     Lightweight OpenEnv-compatible adapter that proxies to the FastAPI service.
     This keeps the environment contract stable for training loops and remote execution.

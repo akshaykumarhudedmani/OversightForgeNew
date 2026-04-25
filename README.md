@@ -1,5 +1,17 @@
 # OversightForge 2.0 Implementation Scaffold
 
+## Submission Links
+- 🤗 HF Space: **PENDING** - Add your Hugging Face Space URL here
+- 📓 Training Script: [training/run_grpo.py](training/run_grpo.py)
+- 📊 Writeup: **PENDING** - Add your blog/slides/video link here
+
+## Training Evidence
+![Reward Curve](artifacts/plots/reward_curve.png)
+![Fraud Discovery Rate](artifacts/plots/fraud_discovery_rate.png)
+![AML Code Accuracy](artifacts/plots/aml_code_accuracy.png)
+
+---
+
 This repository now contains a runnable baseline implementation for the architecture in `OversightForge_Architecture_Plan.md`.
 
 ## What Is Implemented
