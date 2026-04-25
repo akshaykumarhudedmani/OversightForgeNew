@@ -30,12 +30,21 @@ state = RuntimeState()
 
 @app.get("/health")
 def health():
-    row = db.fetch_one("SELECT 1 AS ok")
-    return {
-        "ok": bool(row and row["ok"] == 1),
-        "training_phase": state.escalation.state.training_phase,
-        "caught_patterns": state.escalation.state.caught_patterns,
-    }
+    try:
+        row = db.fetch_one("SELECT 1 AS ok")
+        return {
+            "ok": bool(row and row["ok"] == 1),
+            "training_phase": state.escalation.state.training_phase,
+            "caught_patterns": state.escalation.state.caught_patterns,
+        }
+    except Exception as e:
+        return {
+            "ok": False,
+            "error": str(e),
+            "hint": "Ensure DATABASE_URL is set in environment/HF Secrets and is reachable.",
+            "training_phase": state.escalation.state.training_phase,
+            "caught_patterns": state.escalation.state.caught_patterns,
+        }
 
 
 @app.post("/reset", response_model=ResetResponse)
