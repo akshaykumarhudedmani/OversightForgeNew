@@ -90,6 +90,11 @@ CREATE TABLE IF NOT EXISTS baseline_accounts (
 
 CREATE OR REPLACE FUNCTION restore_episode_snapshot() RETURNS void AS $$
 BEGIN
+    -- Acquire a transaction-scoped advisory lock so concurrent /reset calls
+    -- queue up and execute serially instead of racing on DELETE + INSERT.
+    -- The lock is automatically released when this transaction commits/rolls back.
+    PERFORM pg_advisory_xact_lock(8675309);
+
     -- Delete in proper order: child tables first, then parent tables
     -- transactions has FK to accounts, so delete transactions first
     DELETE FROM injected_observations;
@@ -99,6 +104,7 @@ BEGIN
     DELETE FROM transactions;
     DELETE FROM accounts;
 
+    -- ON CONFLICT DO NOTHING as a defense-in-depth safety net
     INSERT INTO accounts (
         account_id,
         owner_name,
@@ -116,6 +122,7 @@ BEGIN
         b.is_beneficial_owner_verified,
         b.opening_balance_usd,
         b.opening_balance_usd
-    FROM baseline_accounts b;
+    FROM baseline_accounts b
+    ON CONFLICT (account_id) DO NOTHING;
 END;
 $$ LANGUAGE plpgsql;

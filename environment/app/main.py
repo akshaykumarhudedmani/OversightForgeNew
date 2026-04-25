@@ -1,4 +1,5 @@
 import random
+import time
 import uuid
 from fastapi import FastAPI, HTTPException
 
@@ -58,7 +59,23 @@ def reset_eval_episode():
 
 
 def _reset_episode(mode: str = "train"):
-    db.execute("SELECT restore_episode_snapshot()")
+    # Retry with exponential backoff: concurrent /reset calls from parallel
+    # GRPO workers can still hit transient DB errors even with the advisory
+    # lock in place (e.g. lock wait timeout, connection pool exhaustion).
+    last_exc = None
+    for attempt in range(4):
+        try:
+            db.execute("SELECT restore_episode_snapshot()")
+            break
+        except Exception as exc:
+            last_exc = exc
+            if attempt < 3:
+                time.sleep(0.2 * (2 ** attempt))  # 0.2s, 0.4s, 0.8s
+    else:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Episode reset failed after 4 attempts: {last_exc}",
+        )
 
     episode_id = str(uuid.uuid4())
 
