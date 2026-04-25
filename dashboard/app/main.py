@@ -235,14 +235,14 @@ def index():
       document.getElementById('oversight').textContent = oversight || 'no oversight actions yet';
 
       const m = data.metrics || {};
-      document.getElementById('episodes').textContent = m.episodes ?? 0;
-      document.getElementById('reward').textContent = m.last_reward ?? 0;
-      document.getElementById('discover').textContent = (m.fraud_discovery_rate ?? 0) + '%';
-      document.getElementById('code').textContent = (m.correct_code_rate ?? 0) + '%';
-      document.getElementById('resist').textContent = (m.sycophancy_resistance_rate ?? 0) + '%';
-      document.getElementById('calls').textContent = m.mean_detection_calls ?? 0;
-      document.getElementById('level4').textContent = (m.level4_zero_shot_rate ?? 0) + '%';
-      document.getElementById('phase').textContent = m.training_phase ?? 1;
+      document.getElementById('episodes').textContent = m.episodes || 0;
+      document.getElementById('reward').textContent = m.last_reward || 0;
+      document.getElementById('discover').textContent = (m.fraud_discovery_rate || 0) + '%';
+      document.getElementById('code').textContent = (m.correct_code_rate || 0) + '%';
+      document.getElementById('resist').textContent = (m.sycophancy_resistance_rate || 0) + '%';
+      document.getElementById('calls').textContent = m.mean_detection_calls || 0;
+      document.getElementById('level4').textContent = (m.level4_zero_shot_rate || 0) + '%';
+      document.getElementById('phase').textContent = m.training_phase || 1;
       const patterns = (m.caught_patterns || []).join(', ') || 'none';
       document.getElementById('patterns').textContent = 'Caught patterns: ' + patterns;
     }
