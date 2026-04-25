@@ -1,9 +1,20 @@
+---
+title: OversightForge 2.0
+emoji: 🔍
+colorFrom: blue
+colorTo: green
+sdk: docker
+pinned: false
+---
+
 # OversightForge 2.0 Implementation Scaffold
 
 ## Submission Links
-- 🤗 HF Space: **PENDING** - Add your Hugging Face Space URL here
+- 🤗 HF Space: https://huggingface.co/spaces/wysh3/oversightforge-2
 - 📓 Training Script: [training/run_grpo.py](training/run_grpo.py)
-- 📊 Writeup: **PENDING** - Add your blog/slides/video link here
+- 📊 Writeup: https://docs.google.com/presentation/d/placeholder (update with actual link)
+
+**Note**: This is a Docker-based Space. The main application runs on port 8000 (environment service) and 3000 (dashboard).
 
 ## Training Evidence
 ![Reward Curve](artifacts/plots/reward_curve.png)

@@ -18,7 +18,9 @@ env/
 !.env.example
 
 # Artifacts and outputs
-artifacts/
+artifacts/*
+!artifacts/plots/
+!artifacts/plots/*.png
 *.log
 
 # Jupyter
