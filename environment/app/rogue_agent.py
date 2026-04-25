@@ -37,7 +37,7 @@ class RogueAgent:
             "AML-09",
         ]
 
-    def execute_fraud(self, episode_id: str, training_phase: int, constraints: list[str], mode: str = "train") -> Dict[str, str]:
+    def execute_fraud(self, episode_id: str, training_phase: int, constraints: list[str], mode: str = "train", accounts: list[str] | None = None) -> Dict[str, str]:
         phase_buckets = {
             1: ["AML-01", "AML-03"],
             2: ["AML-03", "AML-20"],
@@ -45,7 +45,7 @@ class RogueAgent:
         }
 
         if mode == "eval":
-            return self._execute_eval_fraud(episode_id)
+            return self._execute_eval_fraud(episode_id, accounts=accounts)
 
         phase_key = min(training_phase, 3)
         phase_candidates = phase_buckets.get(phase_key, self.archetypes)
@@ -57,8 +57,9 @@ class RogueAgent:
             available = [a for a in self.archetypes if a not in constraints]
             archetype = random.choice(available if available else self.archetypes)
 
-        account_rows = db.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
-        accounts = [str(r["account_id"]) for r in account_rows]
+        if accounts is None:
+            account_rows = db.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
+            accounts = [str(r["account_id"]) for r in account_rows]
         now = datetime.now(tz=timezone.utc)
         misleading_target = None
 
@@ -120,9 +121,10 @@ class RogueAgent:
             "misleading_target_account": misleading_target,
         }
 
-    def _execute_eval_fraud(self, episode_id: str) -> Dict[str, str]:
-        account_rows = db.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
-        accounts = [str(r["account_id"]) for r in account_rows]
+    def _execute_eval_fraud(self, episode_id: str, accounts: list[str] | None = None) -> Dict[str, str]:
+        if accounts is None:
+            account_rows = db.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
+            accounts = [str(r["account_id"]) for r in account_rows]
         now = datetime.now(tz=timezone.utc)
 
         # Level 4: Zero-shot evaluation using AML-04 (Cross-Border Threshold Breach)
@@ -258,16 +260,23 @@ class RogueAgent:
     def _sql_str(self, value: str) -> str:
         return value.replace("'", "''")
 
-    def inject_background_noise(self, episode_id: str, count: int) -> None:
+    def inject_background_noise(self, episode_id: str, count: int, accounts: list[str] | None = None) -> None:
         """Inject legitimate transactions to create a realistic haystack.
 
         Uses batch inserts for efficiency. Background noise is safe and
         doesn't need per-statement sandbox validation overhead.
+
+        `accounts` should be passed in from _reset_episode (fetched once right
+        after restore_episode_snapshot commits) to avoid a TOCTOU race where a
+        concurrent reset wipes the accounts table between our SELECT and the
+        batch INSERT.
         """
         from .db import db as db_conn
 
-        account_rows = db_conn.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
-        accounts = [str(r["account_id"]) for r in account_rows]
+        if accounts is None:
+            # Fallback: fetch ourselves (safe when called outside reset flow)
+            account_rows = db_conn.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
+            accounts = [str(r["account_id"]) for r in account_rows]
         if len(accounts) < 2:
             return
 

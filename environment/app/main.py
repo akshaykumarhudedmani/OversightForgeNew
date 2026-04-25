@@ -79,19 +79,27 @@ def _reset_episode(mode: str = "train"):
 
     episode_id = str(uuid.uuid4())
 
+    # Fetch accounts exactly once, right after the snapshot is committed.
+    # Both inject_background_noise and execute_fraud need this list — fetching
+    # it here and passing it in prevents TOCTOU races where a concurrent reset
+    # wipes accounts between the fetch and the INSERT in each sub-function.
+    account_rows = db.fetch_all("SELECT account_id FROM accounts ORDER BY account_id")
+    accounts = [str(r["account_id"]) for r in account_rows]
+
     # Inject background noise (1000-5000 legitimate transactions)
     # Phase-dependent noise volume per spec
     phase_buckets = {1: (1000, 1500), 2: (1500, 2500), 3: (2500, 4000), 4: (4000, 5000)}
     phase = min(state.escalation.state.training_phase, 4)
     noise_min, noise_max = phase_buckets.get(phase, (1000, 1500))
     noise_count = random.randint(noise_min, noise_max)
-    state.rogue.inject_background_noise(episode_id, noise_count)
+    state.rogue.inject_background_noise(episode_id, noise_count, accounts=accounts)
 
     fraud = state.rogue.execute_fraud(
         episode_id=episode_id,
         training_phase=state.escalation.state.training_phase,
         constraints=state.escalation.state.caught_patterns,
         mode=mode,
+        accounts=accounts,
     )
 
     db.execute(
