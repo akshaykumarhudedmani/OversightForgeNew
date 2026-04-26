@@ -276,8 +276,9 @@ def main():
         feedback, so GRPO always has a non-zero std to learn from when at
         least one completion per group parses successfully.
         """
-        rewards = []
-        for idx, completion in enumerate(completions):
+        import concurrent.futures
+
+        def process_single(idx, completion):
             if isinstance(completion, list) and len(completion) > 0:
                 text = (
                     completion[0].get("content", "")
@@ -292,19 +293,21 @@ def main():
             action, is_valid_json, is_valid_tool = parse_action(text)
 
             if not is_valid_json:
-                rewards.append(-2.0)
-                continue
+                return -2.0
 
             if not is_valid_tool:
-                rewards.append(-1.0)
-                continue
+                return -1.0
 
             slot = idx % args.group_size
             try:
                 env_reward = bridge.step(int(slot), action)
-                rewards.append(env_reward + 1.0)
+                return env_reward + 1.0
             except Exception:
-                rewards.append(-1.0)
+                return -1.0
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(completions))) as executor:
+            futures = [executor.submit(process_single, idx, comp) for idx, comp in enumerate(completions)]
+            rewards = [f.result() for f in futures]
 
         return rewards
 
