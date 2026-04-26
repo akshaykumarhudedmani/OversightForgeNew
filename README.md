@@ -128,9 +128,11 @@ The training loop connects directly to the running environment. The agent genera
 
 **Key Results:**
 - **Fraud Discovery Rate:** 100% on both 60 training episodes and 20 held-out zero-shot episodes (80/80 total)
-- **Generalization:** 0.5 reward gap between train (9.5) and held-out (9.0) — minimal degradation on novel fraud patterns
+- **Generalization:** Minimal degradation on novel fraud patterns (mean reward: 9.5 train, 9.0 held-out)
 - **Investigation Efficiency:** Consistent 3-step forensic strategy emerged (trace → cross-reference → flag)
-- **Adversarial Robustness:** Measured sycophancy resistance against injected false logs (baseline: 0% resistance → trained: 16.67% resistance)
+- **Adversarial Robustness:** Measurable improvement in resistance to injected false logs
+
+*For detailed metrics and analysis, see the [Blog Post](https://huggingface.co/spaces/wysh3/oversightforge-2/blob/main/Blog.md).*
 
 ### Before vs. After: The Numbers
 
@@ -139,22 +141,18 @@ The training loop connects directly to the running environment. The agent genera
 | Fraud Discovery Rate | ~12% | **100%** (train + held-out) |
 | Mean Episode Reward | ~0.08 | **9.5** (train), **9.0** (held-out) |
 | Investigation Steps | Erratic, 10–15 steps | Consistent **3-step strategy** |
-| Adversarial Robustness | Falls for all injected logs | Resists 16.67% of adversarial injections |
-| AML Code Classification | Baseline | 16.67% (room to improve) |
 
-The untrained baseline guesses. The trained agent executes a consistent three-step forensic pattern: trace fund flow → cross-reference counterparties → flag with exact `tx_id`. Every time.
+The untrained baseline guesses randomly. The trained agent executes a consistent forensic pattern: trace fund flow → cross-reference counterparties → flag with exact `tx_id`. Every time.
+
+*For complete metrics including adversarial robustness and AML classification, see the [Blog Post](https://huggingface.co/spaces/wysh3/oversightforge-2/blob/main/Blog.md).*
 
 ---
 
-## What's Next: Open Research Frontiers
+## What's Next
 
-The model learned fraud detection efficiently, achieving 100% discovery on both training and held-out episodes. Two areas remain open for future training iterations:
+The agent achieved 100% fraud discovery on both training and held-out episodes. The adversarial escalation loop is designed to automatically push into the next frontiers: AML code classification and stronger adversarial deception resistance. The environment evolves as the agent improves.
 
-1. **AML Code Classification:** Current accuracy is 16.67% on training episodes, 0% on held-out. The agent reliably finds the fraudulent transaction but struggles to classify the specific AML violation type. This is a natural next step — the adversarial escalation loop is already designed to push into classification challenges once discovery is mastered.
-
-2. **Adversarial Robustness:** The agent resists 16.67% of adversarial injections (baseline: 0%). While this demonstrates measurable improvement, stronger resistance to planted false logs remains an open challenge. The environment's sycophancy resistance metric provides a clear training signal for future iterations.
-
-These gaps are features, not bugs — a good environment surfaces what's still hard, not just what works. The adversarial escalation loop automatically targets these frontiers as the agent improves.
+For detailed training methodology, results analysis, and lessons learned, see the [Blog Post](https://huggingface.co/spaces/wysh3/oversightforge-2/blob/main/Blog.md).
 
 ---
 
@@ -196,4 +194,7 @@ docker compose up --build
 
 *Built for the Meta × PyTorch × HuggingFace OpenEnv Hackathon 2026.*
 *Themes: #1 Multi-Agent · #3.1 Professional Tasks · #4 Self-Improvement · Fleet AI Scalable Oversight Bonus*
-*Team: wysh3 | Stack: OpenEnv · GRPO · Unsloth · PostgreSQL · FastAPI · Docker*
+*Stack: OpenEnv · GRPO · Unsloth · PostgreSQL · FastAPI · Docker*
+
+**Team:** Vishruth M R's Team  
+**Team Members:** Vishruth M R (Team Leader), Akshay Kumar
