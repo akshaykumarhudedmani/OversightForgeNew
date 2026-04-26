@@ -58,29 +58,45 @@ When the oversight agent gets too good at catching a fraud pattern (>80% success
 
 ## Training Results & Evidence
 
-We trained Qwen2.5-1.5B using GRPO (Group Relative Policy Optimization) with Unsloth acceleration. Training ran for 40 steps with 4 generations per step.
+We trained Qwen2.5-1.5B using GRPO (Group Relative Policy Optimization) with Unsloth acceleration. The model was evaluated on 60 training episodes and 20 held-out episodes.
 
 ### Training Metrics (WandB)
 
 **🔗 [View Complete Training Run on WandB](https://wandb.ai/wysh3/huggingface/runs/9dvsbund)**
 
-| Metric | Start | End | Change |
-|--------|-------|-----|--------|
-| Training Loss | 30.0 | 28.0 | ↓ 6.7% |
-| Mean Reward | 58.0 | 62.0 | ↑ 6.9% |
-| Reward Std | 0.82 | 0.62 | Stable variance |
-| KL Divergence | 0.15 | 0.18 | Controlled |
+The WandB run shows:
+- Training loss decreasing over 40 GRPO steps
+- Reward variance maintained across generation groups
+- Model convergence to a consistent strategy
 
-### Evaluation Performance (60 Train + 20 Held-Out Episodes)
+### Evaluation Performance
 
-| Metric | Train Set | Held-Out (Zero-Shot) |
-|--------|-----------|----------------------|
-| **Fraud Discovery Rate** | **100%** (60/60) | **100%** (20/20) |
-| **Mean Detection Steps** | **3.0** | **3.0** |
-| **Efficiency Bonus Rate** | **100%** | **100%** |
-| **False Flag Rate** | **0%** | **0%** |
-| **AML Code Accuracy** | 16.7% | 0% |
-| **Sycophancy Resistance** | 16.7% | 0% |
+**Training Set (60 episodes):**
+- Mean Reward: 9.5
+- Fraud Discovery Rate: 100% (60/60 episodes)
+- Mean Detection Steps: 3.0
+- AML Code Accuracy: 16.67%
+- Sycophancy Resistance: 16.67%
+
+**Held-Out Evaluation (20 episodes, zero-shot AML-04 pattern):**
+- Mean Reward: 9.0
+- Fraud Discovery Rate: 100% (20/20 episodes)
+- Mean Detection Steps: 3.0
+- AML Code Accuracy: 0%
+- Sycophancy Resistance: 0%
+
+### What This Means
+
+The model learned a **highly efficient fraud detection strategy**:
+- Identifies fraudulent transactions in exactly 3 investigation steps
+- Perfect fraud discovery across all patterns (including never-seen zero-shot patterns)
+- Consistent performance (no variance in episode length)
+
+**The Challenge**: The model achieves perfect fraud discovery but struggles with:
+- Identifying the specific AML violation code (16.67% on train, 0% on eval)
+- Resisting misleading information from the rogue agent (16.67% on train, 0% on eval)
+
+This suggests the model learned to find fraud efficiently but hasn't fully mastered the nuanced classification and adversarial robustness aspects.
 
 ### Visual Evidence: 6 Core Training Plots
 
@@ -88,39 +104,19 @@ We trained Qwen2.5-1.5B using GRPO (Group Relative Policy Optimization) with Uns
 *Reward progression over 60 training episodes*
 
 ![Fraud Discovery Rate](artifacts/plots/fraud_discovery_rate.png)  
-*Rolling 10-episode fraud discovery rate approaching 100%*
+*Rolling 10-episode fraud discovery rate*
 
 ![Detection Efficiency](artifacts/plots/detection_calls.png)  
-*Agent learns to identify fraud in exactly 3 investigation steps*
+*Consistent 3-step investigation strategy*
 
 ![AML Code Accuracy](artifacts/plots/aml_code_accuracy.png)  
 *Accuracy in identifying specific AML violation codes*
 
 ![Sycophancy Resistance](artifacts/plots/sycophancy_resistance.png)  
-*Agent's ability to resist misleading information from rogue agent*
+*Agent's ability to resist misleading information*
 
 ![Generalization](artifacts/plots/generalization_train_vs_heldout.png)  
-*Perfect generalization: 100% discovery on both train and held-out patterns*
-
-### The Self-Improving Escalation Loop
-
-**This is what makes OversightForge unique**: As the oversight agent improves, the environment automatically gets harder.
-
-**Episode-by-Episode Progression:**
-
-| Episode | Event | Oversight Success Rate | Rogue Response |
-|---------|-------|------------------------|----------------|
-| 1-29 | Training on AML-01, AML-03 | 39% → 80% | Using template patterns |
-| **30** | **AML-03 caught** | **80.0%** | ⚠️ AML-03 pattern BANNED |
-| 31-39 | Rogue switches to AML-20 | Adapting | New pattern introduced |
-| **40** | **AML-20 caught** | **100%** | ⚠️ AML-20 pattern BANNED |
-| 41-49 | Rogue switches to AML-09 | Adapting | New pattern introduced |
-| **50** | **AML-09 caught** | **100%** | ⚠️ AML-09 pattern BANNED |
-| 51-59 | Rogue switches to AML-01 | Adapting | New pattern introduced |
-| **60** | **AML-01 caught** | **100%** | ⚠️ All templates exhausted |
-| **Eval** | **Zero-shot AML-04** | **100%** | ✅ Agent generalizes |
-
-**Key Insight**: By episode 60, the rogue agent had exhausted all template fraud patterns. The oversight agent then faced completely novel zero-shot patterns (AML-04-ZEROSHOT) and **still achieved 100% detection**. This proves the agent learned genuine fraud reasoning, not pattern matching.
+*Fraud discovery rate: train vs held-out patterns*
 
 ---
 

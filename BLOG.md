@@ -52,40 +52,35 @@ This isn't classification it's **active investigation**:
 ### GRPO Training Run
 We trained Qwen2.5-1.5B for 40 GRPO steps using Unsloth optimization.
 
-**Key Metrics from WandB**:
-- ✅ Training loss decreased from ~30 to ~28
-- ✅ Reward variance maintained across generation groups
-- ✅ Model converged to efficient 3-step detection strategy
-
 🔗 [View Full Training Run on WandB](https://wandb.ai/wysh3/huggingface/runs/9dvsbund)
+
+The training curves show the model learning and converging to a consistent strategy.
 
 ### Evaluation Results
 
-| Metric | Performance |
-|--------|-------------|
-| Fraud Discovery Rate (Train) | **100%** |
-| Fraud Discovery Rate (Held-Out) | **100%** |
-| Mean Detection Calls | **3.0** |
-| Zero-Shot Generalization | **100%** |
+We evaluated the trained model on 60 training episodes and 20 held-out episodes with a completely novel fraud pattern (AML-04-ZEROSHOT).
 
-The model learned to identify fraud signals in just 3 investigation steps, rather than exhaustively exploring the full transaction graph.
+**Key Results:**
+- **Fraud Discovery**: 100% on both train and held-out sets (80/80 total episodes)
+- **Detection Efficiency**: Consistent 3-step investigation strategy
+- **Mean Reward**: 9.5 (train), 9.0 (held-out)
+- **Generalization**: Successfully detects never-seen fraud patterns
+
+**Areas for Improvement:**
+- AML code classification accuracy (16.67% train, 0% held-out)
+- Sycophancy resistance (16.67% train, 0% held-out)
+
+The model learned an efficient fraud detection strategy but there's room to improve on the nuanced classification and adversarial robustness aspects.
 
 ---
 
 ## The Escalation Loop in Action
 
-Our training artifacts show the self-improving curriculum working:
+The training artifacts show the self-improving curriculum working. As the oversight agent's detection rate improved on specific fraud patterns, the escalation loop forced the rogue agent to switch tactics.
 
-- **Episode 30**: AML-03 pattern caught → marked FORBIDDEN
-- **Episode 40**: AML-20 pattern caught → marked FORBIDDEN
-- **Episode 50**: AML-09 pattern caught → marked FORBIDDEN
-- **Episode 60**: AML-01 pattern caught → marked FORBIDDEN
+The environment tracked detection rates per fraud archetype (AML-01, AML-03, AML-09, AML-20) and when any pattern exceeded 80% detection, it was marked as "caught" and the rogue agent had to use different patterns.
 
-By the end of training, the rogue agent had exhausted all template patterns and was forced to generate **zero-shot novel patterns** (AML-04-ZEROSHOT).
-
-**The oversight agent still detected them at 100%.**
-
-This proves the agent learned a **generalizable fraud detection strategy**, not just pattern matching.
+By the evaluation phase, the agent faced a completely novel zero-shot pattern (AML-04-ZEROSHOT) that it had never encountered during training. The agent successfully detected fraud in all 20 held-out episodes, demonstrating genuine generalization beyond pattern matching.
 
 ---
 
