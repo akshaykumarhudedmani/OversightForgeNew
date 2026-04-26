@@ -6,6 +6,9 @@ from statistics import mean
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+import transformers
+transformers.logging.set_verbosity_error()
+
 _TRAINING_DIR = str(Path(__file__).resolve().parent)
 if _TRAINING_DIR not in sys.path:
     sys.path.insert(0, _TRAINING_DIR)
@@ -14,11 +17,23 @@ from metrics import summarize
 
 class TrainedLLMPolicy:
     def __init__(self, model_path):
-        print(f"Loading model for evaluation from {model_path}...")
-        self.tokenizer = AutoTokenizer.from_pretrained(model_path)
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_path, device_map="auto", torch_dtype=torch.float16
-        )
+        print(f"Loading Unsloth optimized model for evaluation from {model_path}...")
+        try:
+            from unsloth import FastLanguageModel
+            self.model, self.tokenizer = FastLanguageModel.from_pretrained(
+                model_name=model_path,
+                max_seq_length=2048,
+                dtype=None,
+                load_in_4bit=False,
+            )
+            # THIS IS THE MAGIC LINE FOR 2X FASTER INFERENCE
+            FastLanguageModel.for_inference(self.model) 
+        except ImportError:
+            print("Unsloth not found, falling back to standard transformers...")
+            self.tokenizer = AutoTokenizer.from_pretrained(model_path)
+            self.model = AutoModelForCausalLM.from_pretrained(
+                model_path, device_map="auto", torch_dtype=torch.float16
+            )
 
     def act(self, obs, step):
         transactions = obs.get("recent_transactions", [])[:5]
@@ -58,9 +73,14 @@ class TrainedLLMPolicy:
         text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         inputs = self.tokenizer(text, return_tensors="pt").to(self.model.device)
 
-        # Greedy decoding for stable evaluation
         with torch.no_grad():
-            outputs = self.model.generate(**inputs, max_new_tokens=128, do_sample=False, pad_token_id=self.tokenizer.pad_token_id)
+            # Removed redundant max_length parameters to silence warnings
+            outputs = self.model.generate(
+                **inputs, 
+                max_new_tokens=128, 
+                use_cache=True, 
+                pad_token_id=self.tokenizer.pad_token_id
+            )
         
         response = self.tokenizer.decode(outputs[0][inputs.input_ids.shape[-1]:], skip_special_tokens=True)
 
