@@ -338,6 +338,7 @@ def main():
         kl_coeff=0.01,
         temperature=0.9,
         top_p=0.95,
+        report_to="wandb",
     )
     try:
         cfg = GRPOConfig(**grpo_kwargs)

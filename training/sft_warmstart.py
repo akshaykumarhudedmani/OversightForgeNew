@@ -147,7 +147,7 @@ def main():
             dataset_text_field="text",
             logging_steps=10,
             save_steps=50,
-            report_to="none",
+            report_to="wandb",
         )
 
         trainer = SFTTrainer(
@@ -170,7 +170,7 @@ def main():
             save_total_limit=2,
             fp16=not use_unsloth,
             remove_unused_columns=False,
-            report_to="none",
+            report_to="wandb",
         )
 
         data_collator = DataCollatorForSeq2Seq(
