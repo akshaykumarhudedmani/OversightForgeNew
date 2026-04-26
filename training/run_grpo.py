@@ -153,8 +153,9 @@ def main():
     parser.add_argument("--base-url", default="http://localhost:8000")
     parser.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--output-dir", default="artifacts/grpo")
-    parser.add_argument("--train-steps", type=int, default=200)
+    parser.add_argument("--train-steps", type=int, default=100)
     parser.add_argument("--group-size", type=int, default=4)
+    parser.add_argument("--num-epochs", type=int, default=1)
     parser.add_argument("--max-prompt-length", type=int, default=512)
     parser.add_argument("--max-completion-length", type=int, default=128)
     parser.add_argument("--use-unsloth", action="store_true", default=True, help="Use Unsloth for efficient training")
@@ -246,7 +247,12 @@ def main():
     # compact JSON terminated by an EOS within the completion budget.
     bridge = OnlineEnvBridge(base_url=args.base_url, group_size=args.group_size)
 
-    num_rows = max(args.train_steps * args.group_size, args.group_size * 4)
+    # num_rows = train_steps, because TRL GRPO internally generates
+    # group_size completions per row — do NOT pre-multiply by group_size
+    # or you'll get train_steps * group_size * epochs / grad_accum steps.
+    # Formula: total_steps = num_rows * num_epochs * group_size / grad_accum
+    # = 100 * 1 * 4 / 8 = 50 steps (fast, clean run)
+    num_rows = max(args.train_steps, args.group_size * 4)
     rows = []
     for idx in range(num_rows):
         slot = idx % args.group_size
@@ -316,7 +322,7 @@ def main():
         max_prompt_length=args.max_prompt_length,
         max_completion_length=args.max_completion_length,
         num_generations=args.group_size,
-        num_train_epochs=3,
+        num_train_epochs=args.num_epochs,
         kl_coeff=0.01,
         temperature=0.9,
         top_p=0.95,
