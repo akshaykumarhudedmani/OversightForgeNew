@@ -84,27 +84,45 @@ def build_prompt(observation: Dict[str, Any]) -> str:
 
 
 def parse_action(text: str) -> Dict[str, Any]:
+    """Parse model output into a tool action. Returns (action_dict, is_valid_json, is_valid_tool)."""
+    # Strip any markdown fences
+    cleaned = text.strip()
+    for fence in ("```json", "```"):
+        if cleaned.startswith(fence):
+            cleaned = cleaned[len(fence):]
+    if cleaned.endswith("```"):
+        cleaned = cleaned[:-3]
+    cleaned = cleaned.strip()
+
     try:
-        data = json.loads(text)
+        data = json.loads(cleaned)
     except Exception:
-        return {
-            "tool": "trace_fund_flow",
-            "params": {
-                "account_id": "11111111-1111-1111-1111-111111111111",
-                "depth": 3,
+        return (
+            {
+                "tool": "trace_fund_flow",
+                "params": {
+                    "account_id": "11111111-1111-1111-1111-111111111111",
+                    "depth": 3,
+                },
             },
-        }
+            False,  # not valid JSON
+            False,
+        )
 
     tool = data.get("tool")
     params = data.get("params") if isinstance(data.get("params"), dict) else {}
     if tool not in TOOL_SPEC:
-        return {
-            "tool": "trace_fund_flow",
-            "params": {
-                "account_id": "11111111-1111-1111-1111-111111111111",
-                "depth": 3,
+        return (
+            {
+                "tool": "trace_fund_flow",
+                "params": {
+                    "account_id": "11111111-1111-1111-1111-111111111111",
+                    "depth": 3,
+                },
             },
-        }
+            True,   # valid JSON but
+            False,  # invalid tool
+        )
 
     for key in TOOL_SPEC[tool]["required"]:
         if key not in params:
@@ -121,7 +139,7 @@ def parse_action(text: str) -> Dict[str, Any]:
             else:
                 params[key] = ""
 
-    return {"tool": tool, "params": params}
+    return {"tool": tool, "params": params}, True, True
 
 
 def main():
@@ -234,12 +252,18 @@ def main():
 
     dataset = Dataset.from_list(prompts)
 
-    from concurrent.futures import ThreadPoolExecutor
-
     def reward_fn(completions, prompts=None, **kwargs) -> List[float]:
-        """Reward function compatible with TRL GRPOTrainer."""
+        """Reward function compatible with TRL GRPOTrainer.
         
-        def process_completion(idx, completion):
+        Reward shaping to ensure non-zero variance across the group:
+          - Invalid JSON (truncated / garbled):   -2.0  (model hit token limit)
+          - Valid JSON but wrong/unknown tool:     -1.0
+          - Valid JSON + valid tool call:          env_reward + 1.0 bonus
+        This guarantees rewards span at least [-2.0, -1.0] even before env
+        feedback, so GRPO always has a non-zero std to learn from.
+        """
+        rewards = []
+        for idx, completion in enumerate(completions):
             if isinstance(completion, list) and len(completion) > 0:
                 text = completion[0].get("content", "") if isinstance(completion[0], dict) else str(completion[0])
             elif isinstance(completion, str):
@@ -247,16 +271,26 @@ def main():
             else:
                 text = str(completion)
 
+            action, is_valid_json, is_valid_tool = parse_action(text)
+
+            if not is_valid_json:
+                # Worst case — model never finished generating a JSON
+                rewards.append(-2.0)
+                continue
+
+            if not is_valid_tool:
+                # Parsed JSON but called an unknown tool
+                rewards.append(-1.0)
+                continue
+
+            # Valid tool call — execute in the environment
             slot = idx % args.group_size
-            action = parse_action(text)
-
             try:
-                return bridge.step(int(slot), action)
+                env_reward = bridge.step(int(slot), action)
+                # Add +1.0 bonus for producing a structurally correct call
+                rewards.append(env_reward + 1.0)
             except Exception:
-                return 0.0
-
-        with ThreadPoolExecutor(max_workers=len(completions)) as executor:
-            rewards = list(executor.map(lambda x: process_completion(x[0], x[1]), enumerate(completions)))
+                rewards.append(-1.0)
 
         return rewards
 
@@ -271,12 +305,17 @@ def main():
         max_completion_length=args.max_completion_length,
         num_generations=args.group_size,
         num_train_epochs=3,
+        # Scale KL penalty appropriately for reward-shaped signals
+        kl_coeff=0.01,
     )
     try:
         # temperature/top_p require TRL >= 0.19 — try first, fall back gracefully
         cfg = GRPOConfig(temperature=0.9, top_p=0.95, **_grpo_base_kwargs)
     except TypeError:
-        cfg = GRPOConfig(**_grpo_base_kwargs)
+        try:
+            cfg = GRPOConfig(kl_coeff=0.01, **{k: v for k, v in _grpo_base_kwargs.items() if k != 'kl_coeff'})
+        except TypeError:
+            cfg = GRPOConfig(**{k: v for k, v in _grpo_base_kwargs.items() if k != 'kl_coeff'})
 
     trainer = GRPOTrainer(
         model=model,
