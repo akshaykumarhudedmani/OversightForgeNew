@@ -6,6 +6,12 @@ Run this BEFORE run_grpo.py to provide expert demonstrations.
 Without SFT warm-start, GRPO will flatline on random exploration.
 """
 
+# Unsloth MUST be imported before transformers to apply all patches.
+try:
+    import unsloth  # noqa: F401
+except ImportError:
+    pass
+
 import argparse
 import os
 import torch
@@ -56,16 +62,15 @@ def main():
 
     # dataset = dataset.map(format_messages_for_training) # Moved after tokenizer loading
 
-    # Try to use Unsloth for efficient training
+    # Detect Unsloth availability (already imported at module level if present)
     use_unsloth = args.use_unsloth
-    if use_unsloth:
-        try:
-            from unsloth import FastLanguageModel
-            print("Using Unsloth for efficient training")
-        except ImportError:
-            print("Unsloth not available. Install with: pip install unsloth")
-            print("Falling back to standard transformers")
-            use_unsloth = False
+    try:
+        from unsloth import FastLanguageModel  # noqa: F401
+        print("Using Unsloth for efficient training")
+    except ImportError:
+        if use_unsloth:
+            print("Unsloth not available — falling back to standard transformers.")
+        use_unsloth = False
 
     print(f"Loading model {args.model}...")
 

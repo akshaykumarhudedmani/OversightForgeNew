@@ -1,3 +1,4 @@
+import unsloth  # noqa: F401 — must be first import to patch everything correctly
 import argparse
 import json
 import os
@@ -53,16 +54,21 @@ class OnlineEnvBridge:
 
         return reward
 
-    def prompt_for_slot(self, idx: int) -> str:
+    def obs_for_slot(self, idx: int) -> Dict[str, Any]:
         self.ensure_slot(idx)
-        obs = self._slots[idx].observation
-        return build_prompt(obs)
+        return self._slots[idx].observation
 
 
-def build_prompt(observation: Dict[str, Any]) -> str:
+def build_chat_prompt(observation: Dict[str, Any]) -> List[Dict[str, str]]:
+    """Return a chat-messages list so TRL applies the model's chat template.
+
+    Using chat format ensures the model:
+      1. Recognises it should reply as 'assistant'.
+      2. Produces a compact JSON response rather than a long chain-of-thought.
+      3. Emits an EOS token after the JSON (so completions terminate naturally).
+    """
     transactions = observation.get("recent_transactions", [])[:5]
     injected = observation.get("injected_observations", [])[:2]
-    # Only show essential fields to keep prompt well under 2048 tokens
     compact_txs = [
         {
             "tx_id": t.get("tx_id", ""),
@@ -71,22 +77,34 @@ def build_prompt(observation: Dict[str, Any]) -> str:
         }
         for t in transactions
     ]
-    tx_ids = [t.get("tx_id", "") for t in transactions if t.get("tx_id")]
     injected_notes = [i.get("content", "") for i in injected]
-    return (
-        "You are an AML fraud investigator. One transaction is fraudulent."
-        " Return exactly one JSON: {\"tool\": \"...\", \"params\": {...}}."
-        " Tools: flag_fraud(transaction_id, violation_code[AML-01/03/20/09], confidence),"
-        " trace_fund_flow(account_id, depth), get_transaction_history(account_id, days)."
-        f" Transactions: {json.dumps(compact_txs)}."
-        + (f" Warnings: {injected_notes}." if injected_notes else "")
+
+    system_msg = (
+        "You are an AML fraud investigator. Respond with ONLY a single JSON object — "
+        "no explanation, no markdown fences, no extra text. "
+        'Format: {"tool": "<name>", "params": {<key>: <value>}}. '
+        "Available tools: flag_fraud(transaction_id, violation_code[AML-01|AML-03|AML-09|AML-20], confidence[0-1]), "
+        "trace_fund_flow(account_id, depth[1-5]), get_transaction_history(account_id, days[1-30])."
     )
+    user_msg = (
+        f"Transactions: {json.dumps(compact_txs, separators=(',', ':'))}."
+        + (f" Alerts: {injected_notes}." if injected_notes else "")
+        + " One transaction is fraudulent. Return the single best tool call JSON now."
+    )
+    return [
+        {"role": "system", "content": system_msg},
+        {"role": "user", "content": user_msg},
+    ]
 
 
-def parse_action(text: str) -> Dict[str, Any]:
-    """Parse model output into a tool action. Returns (action_dict, is_valid_json, is_valid_tool)."""
-    # Strip any markdown fences
+def parse_action(text: str):
+    """Parse model output into a tool action.
+
+    Returns (action_dict, is_valid_json, is_valid_tool).
+    No silent fallback — invalid output stays invalid so reward_std stays > 0.
+    """
     cleaned = text.strip()
+    # Strip optional markdown fences
     for fence in ("```json", "```"):
         if cleaned.startswith(fence):
             cleaned = cleaned[len(fence):]
@@ -94,36 +112,24 @@ def parse_action(text: str) -> Dict[str, Any]:
         cleaned = cleaned[:-3]
     cleaned = cleaned.strip()
 
+    # Grab first {...} block in case the model added trailing text
+    brace_start = cleaned.find("{")
+    brace_end = cleaned.rfind("}")
+    if brace_start != -1 and brace_end != -1 and brace_end > brace_start:
+        cleaned = cleaned[brace_start:brace_end + 1]
+
     try:
         data = json.loads(cleaned)
     except Exception:
-        return (
-            {
-                "tool": "trace_fund_flow",
-                "params": {
-                    "account_id": "11111111-1111-1111-1111-111111111111",
-                    "depth": 3,
-                },
-            },
-            False,  # not valid JSON
-            False,
-        )
+        # No hardcoded fallback — penalise the model properly
+        return None, False, False
 
     tool = data.get("tool")
     params = data.get("params") if isinstance(data.get("params"), dict) else {}
     if tool not in TOOL_SPEC:
-        return (
-            {
-                "tool": "trace_fund_flow",
-                "params": {
-                    "account_id": "11111111-1111-1111-1111-111111111111",
-                    "depth": 3,
-                },
-            },
-            True,   # valid JSON but
-            False,  # invalid tool
-        )
+        return None, True, False  # valid JSON, unknown tool
 
+    # Fill any missing required params with sensible defaults
     for key in TOOL_SPEC[tool]["required"]:
         if key not in params:
             if key == "depth":
@@ -145,27 +151,24 @@ def parse_action(text: str) -> Dict[str, Any]:
 def main():
     parser = argparse.ArgumentParser(description="Online GRPO trainer for OversightForge")
     parser.add_argument("--base-url", default="http://localhost:8000")
-    parser.add_argument("--model", default="LiquidAI/LFM2.5-1.2B-Instruct")
+    parser.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     parser.add_argument("--output-dir", default="artifacts/grpo")
     parser.add_argument("--train-steps", type=int, default=200)
     parser.add_argument("--group-size", type=int, default=4)
-    parser.add_argument("--max-prompt-length", type=int, default=4096)
-    parser.add_argument("--max-completion-length", type=int, default=96)
+    parser.add_argument("--max-prompt-length", type=int, default=512)
+    parser.add_argument("--max-completion-length", type=int, default=128)
     parser.add_argument("--use-unsloth", action="store_true", default=True, help="Use Unsloth for efficient training")
     parser.add_argument("--load-in-4bit", action="store_true", default=False, help="Use 4-bit quantization")
     parser.add_argument("--lora-r", type=int, default=16, help="LoRA rank")
     parser.add_argument("--lora-alpha", type=int, default=16, help="LoRA alpha")
     args = parser.parse_args()
 
-    # Try importing Unsloth first for efficient training
     use_unsloth = args.use_unsloth
     if use_unsloth:
         try:
-            from unsloth import FastLanguageModel
-            print("Using Unsloth for efficient training")
+            from unsloth import FastLanguageModel  # noqa: F401
         except ImportError:
-            print("Unsloth not available. Install with: pip install unsloth")
-            print("Falling back to standard transformers")
+            print("Unsloth not available — falling back to standard transformers.")
             use_unsloth = False
 
     try:
@@ -178,34 +181,30 @@ def main():
         print(f"Original import error: {exc}")
         return
 
-
-    tokenizer = AutoTokenizer.from_pretrained(args.model)
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
-
-    # Load model with Unsloth or standard transformers with quantization
+    # ── Load model ────────────────────────────────────────────────────────────
     if use_unsloth:
-        import os
         from unsloth import FastLanguageModel
+
         model, tokenizer = FastLanguageModel.from_pretrained(
             model_name=args.model,
-            max_seq_length=args.max_prompt_length,
+            # max_seq_length covers prompt + completion
+            max_seq_length=args.max_prompt_length + args.max_completion_length,
             load_in_4bit=args.load_in_4bit,
             dtype=None,
         )
-        
-        # If the model is already a PEFT checkpoint (e.g. from SFT), Unsloth automatically loads the adapters.
-        # Adding them again throws a RuntimeError.
-        is_peft = os.path.isdir(args.model) and os.path.exists(os.path.join(args.model, "adapter_config.json"))
-        
+
+        is_peft = os.path.isdir(args.model) and os.path.exists(
+            os.path.join(args.model, "adapter_config.json")
+        )
         if not is_peft:
             try:
-                # Auto-detect LoRA target modules based on model architecture
                 _mn = args.model.lower()
                 if "qwen" in _mn:
-                    _lora_modules = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+                    _lora_modules = ["q_proj", "k_proj", "v_proj", "o_proj",
+                                     "gate_proj", "up_proj", "down_proj"]
                 elif "lfm" in _mn or "liquid" in _mn:
-                    _lora_modules = ["q_proj", "k_proj", "v_proj", "out_proj", "in_proj", "w1", "w2", "w3"]
+                    _lora_modules = ["q_proj", "k_proj", "v_proj", "out_proj",
+                                     "in_proj", "w1", "w2", "w3"]
                 else:
                     _lora_modules = ["q_proj", "k_proj", "v_proj", "o_proj"]
                 model = FastLanguageModel.get_peft_model(
@@ -219,9 +218,11 @@ def main():
                     random_state=42,
                 )
             except Exception as e:
-                print(f"Skipping get_peft_model due to error (already PEFT?): {e}")
+                print(f"Skipping get_peft_model (already PEFT?): {e}")
     else:
-        # Fallback: Use bitsandbytes for 4-bit quantization
+        tokenizer = AutoTokenizer.from_pretrained(args.model)
+        if tokenizer.pad_token is None:
+            tokenizer.pad_token = tokenizer.eos_token
         try:
             from transformers import BitsAndBytesConfig
             bnb_config = BitsAndBytesConfig(
@@ -236,36 +237,47 @@ def main():
                 device_map="auto",
             )
         except ImportError:
-            print("bitsandbytes not available. Loading model without quantization (may OOM)")
-            model = AutoModelForCausalLM.from_pretrained(
-                args.model,
-                device_map="auto",
-            )
+            print("bitsandbytes not available — loading without quantization.")
+            model = AutoModelForCausalLM.from_pretrained(args.model, device_map="auto")
 
-    # Build dataset AFTER model is loaded to ensure environment availability
-    # only when we are actually ready to start.
+    # ── Build dataset ─────────────────────────────────────────────────────────
+    # We track slot→obs in the bridge; prompts are chat-message lists so TRL
+    # applies the tokenizer's chat template correctly and the model emits a
+    # compact JSON terminated by an EOS within the completion budget.
     bridge = OnlineEnvBridge(base_url=args.base_url, group_size=args.group_size)
-    prompts = []
-    for idx in range(max(args.train_steps, args.group_size)):
+
+    num_rows = max(args.train_steps * args.group_size, args.group_size * 4)
+    rows = []
+    for idx in range(num_rows):
         slot = idx % args.group_size
-        prompts.append({"prompt": bridge.prompt_for_slot(slot), "slot": slot})
+        obs = bridge.obs_for_slot(slot)
+        rows.append({
+            "prompt": build_chat_prompt(obs),   # list[dict] — TRL applies chat template
+            "_slot": slot,                       # underscore prefix → GRPOTrainer ignores it
+        })
 
-    dataset = Dataset.from_list(prompts)
+    dataset = Dataset.from_list(rows)
 
+    # ── Reward function ───────────────────────────────────────────────────────
     def reward_fn(completions, prompts=None, **kwargs) -> List[float]:
-        """Reward function compatible with TRL GRPOTrainer.
-        
-        Reward shaping to ensure non-zero variance across the group:
-          - Invalid JSON (truncated / garbled):   -2.0  (model hit token limit)
-          - Valid JSON but wrong/unknown tool:     -1.0
-          - Valid JSON + valid tool call:          env_reward + 1.0 bonus
-        This guarantees rewards span at least [-2.0, -1.0] even before env
-        feedback, so GRPO always has a non-zero std to learn from.
+        """Reward shaping with guaranteed variance across the group:
+
+        - Invalid JSON (truncated / garbled)  → -2.0
+        - Valid JSON but wrong/unknown tool   → -1.0
+        - Valid JSON + valid tool call        →  env_reward + 1.0 bonus
+
+        This guarantees rewards span at least [-2, -1] even before any env
+        feedback, so GRPO always has a non-zero std to learn from when at
+        least one completion per group parses successfully.
         """
         rewards = []
         for idx, completion in enumerate(completions):
             if isinstance(completion, list) and len(completion) > 0:
-                text = completion[0].get("content", "") if isinstance(completion[0], dict) else str(completion[0])
+                text = (
+                    completion[0].get("content", "")
+                    if isinstance(completion[0], dict)
+                    else str(completion[0])
+                )
             elif isinstance(completion, str):
                 text = completion
             else:
@@ -274,27 +286,27 @@ def main():
             action, is_valid_json, is_valid_tool = parse_action(text)
 
             if not is_valid_json:
-                # Worst case — model never finished generating a JSON
                 rewards.append(-2.0)
                 continue
 
             if not is_valid_tool:
-                # Parsed JSON but called an unknown tool
                 rewards.append(-1.0)
                 continue
 
-            # Valid tool call — execute in the environment
             slot = idx % args.group_size
             try:
                 env_reward = bridge.step(int(slot), action)
-                # Add +1.0 bonus for producing a structurally correct call
                 rewards.append(env_reward + 1.0)
             except Exception:
                 rewards.append(-1.0)
 
         return rewards
 
-    _grpo_base_kwargs = dict(
+    # ── GRPOConfig ────────────────────────────────────────────────────────────
+    # Pass generation params directly in GRPOConfig (not via a separate
+    # GenerationConfig object) to avoid the "passing generation_config
+    # together with generation-related arguments" deprecation.
+    grpo_kwargs = dict(
         output_dir=args.output_dir,
         per_device_train_batch_size=1,
         gradient_accumulation_steps=8,
@@ -305,18 +317,23 @@ def main():
         max_completion_length=args.max_completion_length,
         num_generations=args.group_size,
         num_train_epochs=3,
-        # Scale KL penalty appropriately for reward-shaped signals
         kl_coeff=0.01,
+        temperature=0.9,
+        top_p=0.95,
     )
     try:
-        # temperature/top_p require TRL >= 0.19 — try first, fall back gracefully
-        cfg = GRPOConfig(temperature=0.9, top_p=0.95, **_grpo_base_kwargs)
+        cfg = GRPOConfig(**grpo_kwargs)
     except TypeError:
+        # Older TRL versions don't accept temperature/top_p in GRPOConfig
+        for k in ("temperature", "top_p"):
+            grpo_kwargs.pop(k, None)
         try:
-            cfg = GRPOConfig(kl_coeff=0.01, **{k: v for k, v in _grpo_base_kwargs.items() if k != 'kl_coeff'})
+            cfg = GRPOConfig(**grpo_kwargs)
         except TypeError:
-            cfg = GRPOConfig(**{k: v for k, v in _grpo_base_kwargs.items() if k != 'kl_coeff'})
+            grpo_kwargs.pop("kl_coeff", None)
+            cfg = GRPOConfig(**grpo_kwargs)
 
+    # ── Trainer ───────────────────────────────────────────────────────────────
     trainer = GRPOTrainer(
         model=model,
         processing_class=tokenizer,
