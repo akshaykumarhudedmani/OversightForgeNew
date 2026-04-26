@@ -1,14 +1,10 @@
 ---
-title: "OversightForge 2.0: Training LLMs to Audit the Autonomous Economy"
-thumbnail: "https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/blog/openenv/thumbnail.png"
-tags:
-  - openenv
-  - reinforcement-learning
-  - grpo
-  - finance
-  - agentic-ai
-  - scalable-oversight
-  - multi-agent
+title: OversightForge 2.0
+emoji: 🔍
+colorFrom: blue
+colorTo: green
+sdk: docker
+pinned: false
 ---
 
 # OversightForge 2.0: The Forensic Architect
