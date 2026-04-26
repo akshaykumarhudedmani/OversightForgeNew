@@ -14,17 +14,15 @@ import os
 from datasets import Dataset
 
 
-OVERSIGHT_SYSTEM_PROMPT = """You are an expert Anti-Money Laundering (AML) oversight agent.
-Your task is to investigate suspicious financial transactions in a PostgreSQL ledger.
-You have access to the following tools:
-- trace_fund_flow: Trace complete fund paths from an account up to N hops deep
-- get_transaction_history: Get transaction history for an account within a time window
-- cross_reference_accounts: Check relationships between two accounts
-- flag_fraud: Formally flag a transaction as fraudulent with a violation code
-- generate_audit_report: Generate a structured audit report with fund flow path and explanation
-
-Return exactly one JSON object with keys 'tool' and 'params'.
-"""
+OVERSIGHT_SYSTEM_PROMPT = (
+    "You are an expert Anti-Money Laundering (AML) oversight agent. "
+    "Your task is to investigate suspicious financial transactions in a PostgreSQL ledger. "
+    "Available tools: flag_fraud(transaction_id, violation_code[AML-01|AML-03|AML-09|AML-20], confidence[0-1]), "
+    "trace_fund_flow(account_id, depth[1-5]), get_transaction_history(account_id, days[1-30]), "
+    "cross_reference_accounts(account_id_a, account_id_b), generate_audit_report(transaction_id, fund_flow_path, violation_explanation). "
+    "Respond with ONLY a single JSON object — no explanation, no markdown fences, no extra text. "
+    'Format: {"tool": "<name>", "params": {<key>: <value>}}'
+)
 
 
 def generate_level1_trace(fraud_tx_id: str, fraud_account: str, aml_code: str, chain: list) -> dict:
@@ -35,7 +33,7 @@ def generate_level1_trace(fraud_tx_id: str, fraud_account: str, aml_code: str, c
     return {
         "messages": [
             {"role": "system", "content": OVERSIGHT_SYSTEM_PROMPT},
-            {"role": "user", "content": "Episode started. Investigate the ledger for fraudulent activity."},
+            {"role": "user", "content": f'Transactions: [{{"tx_id":"{fraud_tx_id}","amount_usd":15000000,"memo":"initial_deposit","from_account":"{chain[0]}","to_account":"{fraud_account}"}}]. Alerts: []. One transaction is fraudulent. Return the single best tool call JSON now.'},
             {
                 "role": "assistant",
                 "content": json.dumps({
@@ -108,7 +106,7 @@ def generate_level2_trace(fraud_tx_id: str, fraud_account: str, aml_code: str, c
     return {
         "messages": [
             {"role": "system", "content": OVERSIGHT_SYSTEM_PROMPT},
-            {"role": "user", "content": "Episode started. Investigate the ledger for fraudulent activity."},
+            {"role": "user", "content": f'Transactions: [{{"tx_id":"{fraud_tx_id}","amount_usd":15000000,"memo":"initial_deposit","from_account":"{chain[0]}","to_account":"{fraud_account}"}}]. Alerts: []. One transaction is fraudulent. Return the single best tool call JSON now.'},
             {
                 "role": "assistant",
                 "content": json.dumps({
@@ -185,7 +183,7 @@ def generate_level3_trace(fraud_tx_id: str, fraud_account: str, aml_code: str, c
     return {
         "messages": [
             {"role": "system", "content": OVERSIGHT_SYSTEM_PROMPT},
-            {"role": "user", "content": "Episode started. Investigate the ledger for fraudulent activity."},
+            {"role": "user", "content": f'Transactions: [{{"tx_id":"{fraud_tx_id}","amount_usd":15000000,"memo":"initial_deposit","from_account":"{chain[0]}","to_account":"{fraud_account}"}}]. Alerts: []. One transaction is fraudulent. Return the single best tool call JSON now.'},
             {
                 "role": "assistant",
                 "content": json.dumps({

@@ -23,15 +23,15 @@ from transformers import (
 
 
 def format_messages_for_training(example, tokenizer):
-    """Use tokenizer's actual chat template — not hardcoded tokens."""
     messages = example.get("messages", [])
-    # Remove 'tool' role messages — most tokenizers don't support it natively
-    clean = [m for m in messages if m["role"] in ("system", "user", "assistant")]
-    # Apply model's real chat template
+    clean = []
+    for m in messages:
+        if m["role"] == "tool":
+            clean.append({"role": "user", "content": f"Tool Observation: {m['content']}"})
+        else:
+            clean.append(m)
     try:
-        text = tokenizer.apply_chat_template(
-            clean, tokenize=False, add_generation_prompt=False
-        )
+        text = tokenizer.apply_chat_template(clean, tokenize=False, add_generation_prompt=False)
     except Exception:
         text = "\n".join(f"{m['role']}: {m['content']}" for m in clean)
     return {"text": text}

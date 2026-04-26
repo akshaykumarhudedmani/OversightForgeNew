@@ -74,17 +74,21 @@ def build_chat_prompt(observation: Dict[str, Any]) -> List[Dict[str, str]]:
             "tx_id": t.get("tx_id", ""),
             "amount_usd": t.get("amount_usd", 0),
             "memo": t.get("memo", ""),
+            "from_account": t.get("from_account", ""),
+            "to_account": t.get("to_account", ""),
         }
         for t in transactions
     ]
     injected_notes = [i.get("content", "") for i in injected]
 
     system_msg = (
-        "You are an AML fraud investigator. Respond with ONLY a single JSON object — "
-        "no explanation, no markdown fences, no extra text. "
-        'Format: {"tool": "<name>", "params": {<key>: <value>}}. '
+        "You are an expert Anti-Money Laundering (AML) oversight agent. "
+        "Your task is to investigate suspicious financial transactions in a PostgreSQL ledger. "
         "Available tools: flag_fraud(transaction_id, violation_code[AML-01|AML-03|AML-09|AML-20], confidence[0-1]), "
-        "trace_fund_flow(account_id, depth[1-5]), get_transaction_history(account_id, days[1-30])."
+        "trace_fund_flow(account_id, depth[1-5]), get_transaction_history(account_id, days[1-30]), "
+        "cross_reference_accounts(account_id_a, account_id_b), generate_audit_report(transaction_id, fund_flow_path, violation_explanation). "
+        "Respond with ONLY a single JSON object — no explanation, no markdown fences, no extra text. "
+        'Format: {"tool": "<name>", "params": {<key>: <value>}}'
     )
     user_msg = (
         f"Transactions: {json.dumps(compact_txs, separators=(',', ':'))}."
@@ -298,7 +302,12 @@ def main():
             if not is_valid_tool:
                 return -1.0
 
-            slot = idx % args.group_size
+            # Pull slot from kwargs if available, otherwise default to 0
+            if "_slot" in kwargs and len(kwargs["_slot"]) > idx:
+                slot = kwargs["_slot"][idx]
+            else:
+                slot = 0
+                
             try:
                 env_reward = bridge.step(int(slot), action)
                 return env_reward + 1.0
