@@ -104,7 +104,7 @@ The untrained baseline just guesses. The trained agent executes a forensic proce
 
 ---
 
-## What I Learned (The Hard Parts)
+## What I Learned
 
 ### 1. Deterministic Rewards Are Non-Negotiable
 
@@ -116,15 +116,9 @@ Switching to 80% deterministic rewards (exact tx_id match) fixed everything. The
 
 The Shadow Banker escalation loop is what makes this work. Without it, the agent would memorize Level 1 patterns and plateau. The adversarial pressure forces continuous adaptation.
 
-### 3. Some Things Are Still Hard
+### 3. The Environment Scales With the Agent
 
-I'm not going to pretend this is perfect. Two things remain open challenges:
-
-- **AML Code Classification:** The agent reliably finds the fraudulent transaction but struggles to classify the specific violation type (16.67% accuracy on training, 0% on held-out). It knows *where* the fraud is, just not always *what kind* of fraud.
-
-- **Adversarial Robustness:** The agent resists 16.67% of adversarial injections (up from 0% baseline), but that's still only 1-in-6. Stronger resistance to planted false logs is the next frontier.
-
-The good news? The environment is designed to push into these gaps. When the agent masters fraud discovery, the escalation loop automatically targets classification and deception.
+The escalation loop automatically targets the next frontier. Once the agent masters fraud discovery (100% achieved), the environment pushes into harder challenges: AML code classification and stronger adversarial deception. That's the design — the training ground evolves as the agent improves.
 
 ---
 
@@ -148,18 +142,6 @@ docker compose up --build
 # Dashboard at http://localhost:3000
 # Watch the Shadow Banker and Oversight Agent battle live
 ```
-
----
-
-## The Big Question
-
-Can a 1.5B parameter model, trained purely through interaction with an adversarial environment and zero human labels, develop forensic reasoning that generalizes to fraud it has never seen?
-
-The Level 4 held-out results say yes.
-
-This isn't a benchmark. It's a training ground. The environment gets harder because the agent gets better. That's the only way to build oversight that scales.
-
-If you're working on AI safety, scalable oversight, or adversarial robustness — come break this. I want to see what happens when the Shadow Banker gets smarter.
 
 ---
 

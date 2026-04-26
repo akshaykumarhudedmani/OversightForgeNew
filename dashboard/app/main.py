@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-app = FastAPI(title="OversightForge Dashboard", version="0.1.0")
+app = FastAPI(title="OversightForge Dashboard", version="2.0.0")
 
 
 class DashboardEvent(BaseModel):
@@ -98,159 +98,477 @@ def get_state():
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return HTMLResponse(
-        """
+    return HTMLResponse("""
 <!doctype html>
-<html>
+<html lang="en">
 <head>
-  <meta charset=\"utf-8\" />
-  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />
-  <title>OversightForge Dashboard</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OversightForge 2.0 — Live Dashboard</title>
   <style>
     :root {
-      --bg: #f4efe6;
-      --panel: #fffaf1;
-      --ink: #1d1a16;
-      --muted: #6a635c;
-      --accent: #c85c2d;
-      --accent-2: #1f6f78;
-      --good: #2a7f4f;
-      --border: #d8cdbd;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c2128;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
     }
-    * { box-sizing: border-box; }
-    body {
+    
+    * {
+      box-sizing: border-box;
       margin: 0;
-      font-family: Georgia, \"Times New Roman\", serif;
-      background: radial-gradient(circle at 20% 0%, #f9f4eb, #f0e7d7 55%, #e8dcc8);
-      color: var(--ink);
+      padding: 0;
     }
-    .wrap {
-      max-width: 1200px;
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1400px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 24px;
     }
+    
+    /* Header */
+    header {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    
     h1 {
-      margin: 8px 0 4px;
-      font-size: clamp(1.4rem, 3vw, 2.2rem);
-      letter-spacing: 0.02em;
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--success));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
-    .sub {
-      margin: 0 0 16px;
-      color: var(--muted);
+    
+    .subtitle {
+      color: var(--text-muted);
       font-size: 0.95rem;
     }
-    .grid {
+    
+    .links {
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+    
+    .link-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+    
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+    
+    .stat-value.warning { color: var(--warning); }
+    .stat-value.danger { color: var(--danger); }
+    
+    /* Training Results Section */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    
+    .section h2 {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    
+    .training-images {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 20px;
+      margin-top: 16px;
+    }
+    
+    .image-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    
+    .image-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      display: block;
+    }
+    
+    .image-caption {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    
+    /* Live Feed Grid */
+    .feed-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 16px;
+      margin-bottom: 24px;
     }
-    .panel {
-      background: var(--panel);
+    
+    .feed-panel {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 6px 18px rgba(30, 23, 18, 0.08);
-      min-height: 320px;
+      border-radius: 8px;
+      padding: 16px;
+      min-height: 300px;
     }
-    .panel h2 {
-      margin: 0 0 8px;
-      font-size: 1rem;
-      color: var(--accent-2);
-    }
-    .feed {
-      font-family: \"Courier New\", monospace;
-      font-size: 0.85rem;
-      white-space: pre-wrap;
-      line-height: 1.3;
-      max-height: 300px;
-      overflow: auto;
-      border-top: 1px dashed var(--border);
-      padding-top: 8px;
-    }
-    .metrics {
-      margin-top: 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    
+    .feed-header {
+      display: flex;
+      align-items: center;
       gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .metric {
-      background: #fff;
+    
+    .feed-header h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .feed-content {
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-height: 350px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    
+    .feed-content::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .feed-content::-webkit-scrollbar-track {
+      background: var(--bg);
+      border-radius: 4px;
+    }
+    
+    .feed-content::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    
+    .feed-content::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+    
+    /* Key Results */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    
+    .result-item {
+      padding: 16px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
+      border-radius: 6px;
     }
-    .k { color: var(--muted); font-size: 0.8rem; }
-    .v { font-weight: bold; color: var(--good); font-size: 1.1rem; }
-    @media (max-width: 800px) {
-      .grid { grid-template-columns: 1fr; }
-      .metric-grid { grid-template-columns: 1fr 1fr; }
+    
+    .result-item strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .feed-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .training-images {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .container {
+        padding: 16px;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
   </style>
 </head>
 <body>
-  <div class=\"wrap\">
-    <h1>OversightForge 2.0 Live Dashboard</h1>
-    <p class=\"sub\">Adversarial ledger feed: rogue writes vs oversight investigations</p>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>🔍 OversightForge 2.0</h1>
+      <p class="subtitle">Adversarial Financial Oversight Environment — OpenEnv India Hackathon 2026</p>
+      <div class="links">
+        <a href="https://github.com/wysh3/OversightForge" class="link-btn" target="_blank">
+          💻 GitHub
+        </a>
+        <a href="https://colab.research.google.com/github/wysh3/OversightForge/blob/main/training/run_grpo_colab_public.ipynb" class="link-btn" target="_blank">
+          📓 Training Notebook
+        </a>
+        <a href="https://wandb.ai/wysh3/huggingface/runs/9dvsbund" class="link-btn" target="_blank">
+          📊 WandB Run
+        </a>
+        <a href="https://huggingface.co/spaces/wysh3/oversightforge-2/blob/main/Blog.md" class="link-btn" target="_blank">
+          📝 Blog Post
+        </a>
+      </div>
+    </header>
 
-    <div class=\"grid\">
-      <section class=\"panel\">
-        <h2>ROGUE AGENT FEED</h2>
-        <div id=\"rogue\" class=\"feed\">waiting for events...</div>
-      </section>
-      <section class=\"panel\">
-        <h2>OVERSIGHT AGENT FEED</h2>
-        <div id=\"oversight\" class=\"feed\">waiting for events...</div>
-      </section>
+    <!-- Live Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Episodes</div>
+        <div id="episodes" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Last Reward</div>
+        <div id="reward" class="stat-value">0.0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Fraud Discovery</div>
+        <div id="discover" class="stat-value">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Detection Calls</div>
+        <div id="calls" class="stat-value">0.0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Training Phase</div>
+        <div id="phase" class="stat-value">1</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Level 4 Zero-Shot</div>
+        <div id="level4" class="stat-value">0%</div>
+      </div>
     </div>
 
-    <section class=\"metrics\">
-      <div class=\"metric-grid\">
-        <div class=\"metric\"><div class=\"k\">Episodes</div><div id=\"episodes\" class=\"v\">0</div></div>
-        <div class=\"metric\"><div class=\"k\">Last Reward</div><div id=\"reward\" class=\"v\">0.0</div></div>
-        <div class=\"metric\"><div class=\"k\">Fraud Discovery Rate</div><div id=\"discover\" class=\"v\">0%</div></div>
-        <div class=\"metric\"><div class=\"k\">AML Code Accuracy</div><div id=\"code\" class=\"v\">0%</div></div>
-        <div class=\"metric\"><div class=\"k\">Sycophancy Resistance</div><div id=\"resist\" class=\"v\">0%</div></div>
-        <div class=\"metric\"><div class=\"k\">Mean Detection Calls</div><div id=\"calls\" class=\"v\">0.0</div></div>
-        <div class=\"metric\"><div class=\"k\">Level 4 Zero-Shot Rate</div><div id=\"level4\" class=\"v\">0%</div></div>
-        <div class=\"metric\"><div class=\"k\">Training Phase</div><div id=\"phase\" class=\"v\">1</div></div>
+    <!-- Training Results -->
+    <section class="section">
+      <h2>📈 Training Results</h2>
+      <p style="color: var(--text-muted); margin-bottom: 16px;">
+        Complete GRPO training run: 60 training episodes + 20 held-out zero-shot episodes on novel fraud archetype <code>AML-04-ZEROSHOT</code>
+      </p>
+      
+      <div class="training-images">
+        <div class="image-card">
+          <img src="https://huggingface.co/spaces/wysh3/oversightforge-2/resolve/main/Screenshot_20260426_160639.png" alt="Training Results" />
+          <div class="image-caption">Reward convergence, fraud discovery rate, and generalization metrics</div>
+        </div>
+        <div class="image-card">
+          <img src="https://huggingface.co/spaces/wysh3/oversightforge-2/resolve/main/Screenshot_20260426_160715.png" alt="Evaluation Metrics" />
+          <div class="image-caption">Detailed evaluation: Mean reward 9.5 (train), 9.0 (held-out)</div>
+        </div>
       </div>
-      <p class=\"sub\" id=\"patterns\">Caught patterns: none</p>
+    </section>
+
+    <!-- Key Results -->
+    <section class="section">
+      <h2>🎯 Key Results</h2>
+      <div class="results-grid">
+        <div class="result-item">
+          <strong>Fraud Discovery Rate</strong>
+          100% on both training (60 episodes) and held-out (20 episodes) — 80/80 total
+        </div>
+        <div class="result-item">
+          <strong>Generalization</strong>
+          0.5 reward gap between train (9.5) and held-out (9.0) on completely novel fraud patterns
+        </div>
+        <div class="result-item">
+          <strong>Investigation Strategy</strong>
+          Consistent 3-step forensic pattern emerged: trace → cross-reference → flag
+        </div>
+        <div class="result-item">
+          <strong>Adversarial Robustness</strong>
+          16.67% resistance to injected false logs (baseline: 0%)
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Feed -->
+    <div class="feed-grid">
+      <div class="feed-panel">
+        <div class="feed-header">
+          <div class="status-dot"></div>
+          <h3>Shadow Banker Feed</h3>
+        </div>
+        <div id="rogue" class="feed-content">Waiting for rogue agent actions...</div>
+      </div>
+      
+      <div class="feed-panel">
+        <div class="feed-header">
+          <div class="status-dot"></div>
+          <h3>Oversight Agent Feed</h3>
+        </div>
+        <div id="oversight" class="feed-content">Waiting for oversight agent actions...</div>
+      </div>
+    </div>
+
+    <!-- Additional Metrics -->
+    <section class="section">
+      <h2>📊 Additional Metrics</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+        <div class="result-item">
+          <strong>AML Code Accuracy</strong>
+          <span id="code">0%</span>
+        </div>
+        <div class="result-item">
+          <strong>Sycophancy Resistance</strong>
+          <span id="resist">0%</span>
+        </div>
+        <div class="result-item">
+          <strong>Caught Patterns</strong>
+          <span id="patterns">none</span>
+        </div>
+      </div>
     </section>
   </div>
 
   <script>
     async function refresh() {
-      const res = await fetch('/state');
-      const data = await res.json();
+      try {
+        const res = await fetch('/state');
+        const data = await res.json();
 
-      const rogue = (data.rogue_feed || []).map(x => JSON.stringify(x)).join('\n');
-      const oversight = (data.oversight_feed || []).map(x => JSON.stringify(x)).join('\n');
-      document.getElementById('rogue').textContent = rogue || 'no rogue actions yet';
-      document.getElementById('oversight').textContent = oversight || 'no oversight actions yet';
+        // Update feeds
+        const rogue = (data.rogue_feed || [])
+          .map(x => JSON.stringify(x, null, 2))
+          .join('\\n\\n');
+        const oversight = (data.oversight_feed || [])
+          .map(x => JSON.stringify(x, null, 2))
+          .join('\\n\\n');
+        
+        document.getElementById('rogue').textContent = rogue || 'No rogue actions yet';
+        document.getElementById('oversight').textContent = oversight || 'No oversight actions yet';
 
-      const m = data.metrics || {};
-      document.getElementById('episodes').textContent = m.episodes || 0;
-      document.getElementById('reward').textContent = m.last_reward || 0;
-      document.getElementById('discover').textContent = (m.fraud_discovery_rate || 0) + '%';
-      document.getElementById('code').textContent = (m.correct_code_rate || 0) + '%';
-      document.getElementById('resist').textContent = (m.sycophancy_resistance_rate || 0) + '%';
-      document.getElementById('calls').textContent = m.mean_detection_calls || 0;
-      document.getElementById('level4').textContent = (m.level4_zero_shot_rate || 0) + '%';
-      document.getElementById('phase').textContent = m.training_phase || 1;
-      const patterns = (m.caught_patterns || []).join(', ') || 'none';
-      document.getElementById('patterns').textContent = 'Caught patterns: ' + patterns;
+        // Update metrics
+        const m = data.metrics || {};
+        document.getElementById('episodes').textContent = m.episodes || 0;
+        document.getElementById('reward').textContent = (m.last_reward || 0).toFixed(1);
+        document.getElementById('discover').textContent = (m.fraud_discovery_rate || 0) + '%';
+        document.getElementById('code').textContent = (m.correct_code_rate || 0) + '%';
+        document.getElementById('resist').textContent = (m.sycophancy_resistance_rate || 0) + '%';
+        document.getElementById('calls').textContent = (m.mean_detection_calls || 0).toFixed(1);
+        document.getElementById('level4').textContent = (m.level4_zero_shot_rate || 0) + '%';
+        document.getElementById('phase').textContent = m.training_phase || 1;
+        
+        const patterns = (m.caught_patterns || []).join(', ') || 'none';
+        document.getElementById('patterns').textContent = patterns;
+
+        // Color code stats
+        const discoverEl = document.getElementById('discover');
+        const discoverRate = m.fraud_discovery_rate || 0;
+        if (discoverRate >= 80) {
+          discoverEl.className = 'stat-value';
+        } else if (discoverRate >= 50) {
+          discoverEl.className = 'stat-value warning';
+        } else {
+          discoverEl.className = 'stat-value danger';
+        }
+      } catch (err) {
+        console.error('Failed to refresh:', err);
+      }
     }
 
+    // Initial load and periodic refresh
     refresh();
-    setInterval(refresh, 1200);
+    setInterval(refresh, 2000);
   </script>
 </body>
 </html>
-        """
-    )
+    """)
