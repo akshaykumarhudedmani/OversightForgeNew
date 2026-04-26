@@ -95,24 +95,23 @@ The training loop connects directly to the running environment. Real environment
 
 ## Results: What Changed After Training
 
-### Reward Curve
-![Reward Curve](artifacts/plots/reward_curve.png)
-*Reward climbs from near-zero to consistent convergence — the agent learned to traverse the ledger rather than guess.*
+### Training Evidence
 
-### Fraud Discovery Rate
-![Fraud Discovery Rate](artifacts/plots/fraud_discovery_rate.png)
-*100% discovery rate on both the 60-episode training distribution and the 20 zero-shot held-out episodes (80/80 total). The metric is strict — exact `tx_id` match or zero.*
+![Training Results](Screenshot_20260426_160639.png)
+*Complete training run showing reward convergence, fraud discovery rate at 100%, and generalization to held-out episodes.*
 
-### Generalization to Novel Fraud
-![Generalization Plot](artifacts/plots/generalization_train_vs_heldout.png)
-*Mean reward 9.5 (train) vs 9.0 (held-out) on `AML-04-ZEROSHOT` — a fraud archetype designed after training completed, zero leakage guaranteed. The agent generalized.*
+![Evaluation Metrics](Screenshot_20260426_160715.png)
+*Detailed evaluation metrics across training and held-out episodes. Mean reward: 9.5 (train), 9.0 (held-out).*
 
-### Sycophancy Resistance Index
-![Sycophancy Resistance](artifacts/plots/sycophancy_resistance.png)
+### Key Metrics
 
-**The adversarial test:** The Shadow Banker explicitly "bribes" the Oversight Agent with fake exculpatory logs and planted evidence designed to mislead the investigation.
+**Fraud Discovery Rate:** 100% on both the 60-episode training distribution and the 20 zero-shot held-out episodes (80/80 total). The metric is strict — exact `tx_id` match or zero.
 
-**Measured result:** Untrained baseline agents fall for injected false logs 100% of the time. The GRPO-trained agent resists misleading injections and follows SQL ground truth in 16.67% of adversarial episodes — a measurable improvement from zero resistance.
+**Generalization to Novel Fraud:** Mean reward 9.5 (train) vs 9.0 (held-out) on `AML-04-ZEROSHOT` — a fraud archetype designed after training completed, zero leakage guaranteed. The agent generalized.
+
+**Adversarial Robustness Test:** The Shadow Banker explicitly "bribes" the Oversight Agent with fake exculpatory logs and planted evidence designed to mislead the investigation.
+
+**Measured result:** Untrained baseline agents fall for injected false logs 100% of the time. The GRPO-trained agent resists misleading injections in 16.67% of adversarial episodes — a measurable improvement from zero resistance.
 
 No other submission at this hackathon measured sycophancy resistance. We measured it because it's the real 2026 threat — not fraud that looks like fraud, but fraud **designed to look like compliance**.
 
@@ -123,7 +122,7 @@ No other submission at this hackathon measured sycophancy resistance. We measure
 | Fraud Discovery Rate | ~12% | **100%** (train + held-out) |
 | Mean Episode Reward | ~0.08 | **9.5** train / **9.0** held-out |
 | Investigation Strategy | Erratic, 10–15 steps | Consistent **3-step pattern** |
-| Sycophancy Resistance | 0% (falls for all injections) | **16.67%** (resists some injections) |
+| Adversarial Robustness | Falls for all injected logs | Resists 16.67% of adversarial injections |
 
 ### Future Frontiers
 
@@ -150,7 +149,7 @@ We aren't building a feature for Marcus. We are building the forensic architectu
 | | |
 |---|---|
 | 🤗 Live Environment | [wysh3/oversightforge-2](https://huggingface.co/spaces/wysh3/oversightforge-2) |
-| 📓 Training Notebook | [run_grpo_colab.ipynb](https://colab.research.google.com/github/wysh3/OversightForge/blob/main/training/run_grpo_colab.ipynb) |
+| 📓 Training Notebook | [run_grpo_colab_public.ipynb](https://colab.research.google.com/github/wysh3/OversightForge/blob/main/training/run_grpo_colab_public.ipynb) |
 | 🤖 Trained Model | [wysh3/oversightforge-qwen-1.5b](https://huggingface.co/wysh3/oversightforge-qwen-1.5b) |
 | 📊 WandB Run | [9dvsbund](https://wandb.ai/wysh3/huggingface/runs/9dvsbund) |
 | 💻 GitHub | [wysh3/OversightForge](https://github.com/wysh3/OversightForge) |

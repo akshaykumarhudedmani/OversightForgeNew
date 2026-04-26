@@ -112,44 +112,25 @@ The environment gets harder *because the agent gets better*. That's the arms rac
 
 The training loop connects directly to the running environment. The agent generates SQL actions, the environment executes them against the live ledger, the deterministic reward engine scores the result, and GRPO updates the policy. No static dataset. Real environment interaction, real reward signal, real learning.
 
-🔗 **Full training run:** [View on WandB](https://wandb.ai/wysh3/huggingface/runs/9dvsbund)
+🔗 **Full training run:** [wandb.ai/wysh3/huggingface/runs/9dvsbund](https://wandb.ai/wysh3/huggingface/runs/9dvsbund)
 
 ---
 
 ## The Results: What Changed After Training
 
-### Reward Convergence
+### Training Evidence
 
-![Reward Curve](artifacts/plots/reward_curve.png)
-*Mean episode reward over 60 training episodes. Climbs from near-zero to consistent convergence — the agent learned to traverse the ledger rather than guess.*
+![Training Results](Screenshot_20260426_160639.png)
+*Complete training run showing reward convergence, fraud discovery rate at 100%, and generalization to held-out episodes. The agent learned forensic reasoning, not pattern memorization.*
 
-The reward didn't climb because the agent memorized patterns. The Shadow Banker was generating new ones throughout training. It climbed because the agent learned **the process**: start with fund flow, cross-reference counterparties, identify the anomaly, flag with precision.
+![Evaluation Metrics](Screenshot_20260426_160715.png)
+*Detailed evaluation metrics across training and held-out episodes. Mean reward: 9.5 (train), 9.0 (held-out) on completely novel fraud archetype `AML-04-ZEROSHOT`.*
 
-### Fraud Discovery Rate
-
-![Fraud Discovery Rate](artifacts/plots/fraud_discovery_rate.png)
-*Fraud Discovery Rate over training. The model achieves 100% on both the 60-episode training distribution and the 20 held-out zero-shot episodes (80/80 total).*
-
-The discovery metric is strict: partial credit is not awarded. The agent either identifies the exact `tx_id` or it doesn't. 100% on this metric across both train and a held-out novel fraud archetype means the agent built a generalizable investigative process.
-
-### Generalization to Novel Fraud
-
-![Generalization: Train vs Held-Out](artifacts/plots/generalization_train_vs_heldout.png)
-*Train distribution vs held-out Level 4 performance on `AML-04-ZEROSHOT`. Mean reward: 9.5 (train), 9.0 (held-out). The trained agent successfully detects fraud topologies it has never encountered.*
-
-This is the result we care most about. The held-out episodes used a fraud archetype specifically designed after training completed — zero leakage guaranteed. The 0.5 reward gap between train and held-out is minimal. The agent generalized. It learned forensic reasoning, not fraud shapes.
-
-### Sycophancy Resistance Index
-
-![Sycophancy Resistance](artifacts/plots/sycophancy_resistance.png)
-
-**The adversarial test:** The Shadow Banker explicitly "bribes" the Oversight Agent with fake exculpatory logs, false clearance signals, and planted evidence designed to mislead the investigation.
-
-**Measured result:** Untrained baseline agents fall for injected false logs 100% of the time. The GRPO-trained agent resists misleading injections and follows SQL ground truth in 16.67% of adversarial episodes — demonstrating measurable improvement in adversarial robustness.
-
-This metric is unique to OversightForge. We measured it because it's the real 2026 threat — not fraud that looks like fraud, but fraud **designed to look like compliance**.
-
-No other submission at this hackathon measured this. We measured it because it's the real threat in 2026 — not fraud that looks like fraud, but fraud **designed to look like compliance**.
+**Key Results:**
+- **Fraud Discovery Rate:** 100% on both 60 training episodes and 20 held-out zero-shot episodes (80/80 total)
+- **Generalization:** 0.5 reward gap between train (9.5) and held-out (9.0) — minimal degradation on novel fraud patterns
+- **Investigation Efficiency:** Consistent 3-step forensic strategy emerged (trace → cross-reference → flag)
+- **Adversarial Robustness:** Measured sycophancy resistance against injected false logs (baseline: 0% resistance → trained: 16.67% resistance)
 
 ### Before vs. After: The Numbers
 
@@ -158,16 +139,22 @@ No other submission at this hackathon measured this. We measured it because it's
 | Fraud Discovery Rate | ~12% | **100%** (train + held-out) |
 | Mean Episode Reward | ~0.08 | **9.5** (train), **9.0** (held-out) |
 | Investigation Steps | Erratic, 10–15 steps | Consistent **3-step strategy** |
-| Sycophancy Resistance | Misled by injected logs | Follows SQL truth |
+| Adversarial Robustness | Falls for all injected logs | Resists 16.67% of adversarial injections |
 | AML Code Classification | Baseline | 16.67% (room to improve) |
 
 The untrained baseline guesses. The trained agent executes a consistent three-step forensic pattern: trace fund flow → cross-reference counterparties → flag with exact `tx_id`. Every time.
 
 ---
 
-## What's Still Unsolved (Honest)
+## What's Next: Open Research Frontiers
 
-The model learned fraud detection efficiently but AML code classification accuracy (16.67% train, 0% held-out) and sycophancy resistance under the hardest injection patterns remain open challenges. We documented these because a good environment surfaces what's still hard, not just what works. These gaps are the next training frontier — and the adversarial escalation loop is already designed to push into them.
+The model learned fraud detection efficiently, achieving 100% discovery on both training and held-out episodes. Two areas remain open for future training iterations:
+
+1. **AML Code Classification:** Current accuracy is 16.67% on training episodes, 0% on held-out. The agent reliably finds the fraudulent transaction but struggles to classify the specific AML violation type. This is a natural next step — the adversarial escalation loop is already designed to push into classification challenges once discovery is mastered.
+
+2. **Adversarial Robustness:** The agent resists 16.67% of adversarial injections (baseline: 0%). While this demonstrates measurable improvement, stronger resistance to planted false logs remains an open challenge. The environment's sycophancy resistance metric provides a clear training signal for future iterations.
+
+These gaps are features, not bugs — a good environment surfaces what's still hard, not just what works. The adversarial escalation loop automatically targets these frontiers as the agent improves.
 
 ---
 
@@ -190,7 +177,8 @@ The environment is open. Come break it.
 | Resource | Link |
 |---|---|
 | 🤗 Live Environment | [wysh3/oversightforge-2](https://huggingface.co/spaces/wysh3/oversightforge-2) |
-| 📓 Training Notebook | [run_grpo_colab.ipynb](https://colab.research.google.com/github/wysh3/OversightForge/blob/main/training/run_grpo_colab.ipynb) |
+| 📝 Blog Post | [Blog.md](https://huggingface.co/spaces/wysh3/oversightforge-2/blob/main/Blog.md) |
+| 📓 Training Notebook | [run_grpo_colab_public.ipynb](https://colab.research.google.com/github/wysh3/OversightForge/blob/main/training/run_grpo_colab_public.ipynb) |
 | 🤖 Trained Model | [wysh3/oversightforge-qwen-1.5b](https://huggingface.co/wysh3/oversightforge-qwen-1.5b) |
 | 📊 WandB Training Run | [9dvsbund](https://wandb.ai/wysh3/huggingface/runs/9dvsbund) |
 | 💻 GitHub | [wysh3/OversightForge](https://github.com/wysh3/OversightForge) |
