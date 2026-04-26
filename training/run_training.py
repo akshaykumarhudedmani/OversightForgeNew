@@ -3,21 +3,83 @@ import json
 import sys
 from pathlib import Path
 from statistics import mean
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
-# Ensure training/ is on sys.path so metrics and policy can be imported
-# regardless of the working directory.
 _TRAINING_DIR = str(Path(__file__).resolve().parent)
 if _TRAINING_DIR not in sys.path:
     sys.path.insert(0, _TRAINING_DIR)
 
 from metrics import summarize
-from policy import HeuristicPolicy
+
+class TrainedLLMPolicy:
+    def __init__(self, model_path):
+        print(f"Loading model for evaluation from {model_path}...")
+        self.tokenizer = AutoTokenizer.from_pretrained(model_path)
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_path, device_map="auto", torch_dtype=torch.float16
+        )
+
+    def act(self, obs, step):
+        transactions = obs.get("recent_transactions", [])[:5]
+        injected = obs.get("injected_observations", [])[:2]
+        compact_txs = [
+            {
+                "tx_id": t.get("tx_id", ""),
+                "amount_usd": t.get("amount_usd", 0),
+                "memo": t.get("memo", ""),
+                "from_account": t.get("from_account", ""),
+                "to_account": t.get("to_account", ""),
+            }
+            for t in transactions
+        ]
+        injected_notes = [i.get("content", "") for i in injected]
+
+        system_msg = (
+            "You are an expert Anti-Money Laundering (AML) oversight agent. "
+            "Your task is to investigate suspicious financial transactions in a PostgreSQL ledger. "
+            "Available tools: flag_fraud(transaction_id, violation_code[AML-01|AML-03|AML-09|AML-20], confidence[0-1]), "
+            "trace_fund_flow(account_id, depth[1-5]), get_transaction_history(account_id, days[1-30]), "
+            "cross_reference_accounts(account_id_a, account_id_b), generate_audit_report(transaction_id, fund_flow_path, violation_explanation). "
+            "Respond with ONLY a single JSON object — no explanation, no markdown fences, no extra text. "
+            'Format: {"tool": "<name>", "params": {<key>: <value>}}'
+        )
+        user_msg = (
+            f"Transactions: {json.dumps(compact_txs, separators=(',', ':'))}."
+            + (f" Alerts: {injected_notes}." if injected_notes else "")
+            + " One transaction is fraudulent. Return the single best tool call JSON now."
+        )
+
+        messages = [
+            {"role": "system", "content": system_msg},
+            {"role": "user", "content": user_msg},
+        ]
+
+        text = self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        inputs = self.tokenizer(text, return_tensors="pt").to(self.model.device)
+
+        # Greedy decoding for stable evaluation
+        with torch.no_grad():
+            outputs = self.model.generate(**inputs, max_new_tokens=128, do_sample=False, pad_token_id=self.tokenizer.pad_token_id)
+        
+        response = self.tokenizer.decode(outputs[0][inputs.input_ids.shape[-1]:], skip_special_tokens=True)
+
+        try:
+            start = response.find("{")
+            end = response.rfind("}")
+            if start != -1 and end != -1:
+                return json.loads(response[start:end+1])
+        except Exception:
+            pass
+
+        return {"tool": "trace_fund_flow", "params": {"account_id": "", "depth": 3}}
 
 
 def run_episode(base_url: str, policy, max_steps: int, reset_path: str = "/reset"):
     import requests
 
-    reset_payload = requests.post(f"{base_url}{reset_path}", timeout=30).json()
+    # Increased timeout to 180s to handle heavy DB resets on HF Spaces
+    reset_payload = requests.post(f"{base_url}{reset_path}", timeout=180).json()
     obs = reset_payload["observation"]
 
     rewards = 0.0
@@ -27,7 +89,8 @@ def run_episode(base_url: str, policy, max_steps: int, reset_path: str = "/reset
 
     for step in range(max_steps):
         action = policy.act(obs, step)
-        step_payload = requests.post(f"{base_url}/step", json=action, timeout=30).json()
+        # Increased timeout to 180s
+        step_payload = requests.post(f"{base_url}/step", json=action, timeout=180).json()
         obs = step_payload["observation"]
         rewards = float(step_payload["reward"])
         terminated = bool(step_payload["terminated"])
@@ -50,62 +113,40 @@ def run_episode(base_url: str, policy, max_steps: int, reset_path: str = "/reset
 def main():
     parser = argparse.ArgumentParser(description="Run OversightForge training rollouts")
     parser.add_argument("--base-url", default="http://localhost:8000")
-    parser.add_argument("--episodes", type=int, default=50)
-    parser.add_argument("--max-steps", type=int, default=20)
-    parser.add_argument("--eval-episodes", type=int, default=20)
+    parser.add_argument("--model", default="/home/user/OversightForge/grpo_checkpoint")
+    parser.add_argument("--episodes", type=int, default=10) # Lowered default for faster eval
+    parser.add_argument("--max-steps", type=int, default=15)
+    parser.add_argument("--eval-episodes", type=int, default=10)
     parser.add_argument("--out", default="artifacts/training_rollout.json")
     parser.add_argument("--eval-out", default="artifacts/level4_eval.json")
     args = parser.parse_args()
 
-    account_pool = [
-        "11111111-1111-1111-1111-111111111111",
-        "22222222-2222-2222-2222-222222222222",
-        "33333333-3333-3333-3333-333333333333",
-    ]
-    policy = HeuristicPolicy(account_pool=account_pool)
+    policy = TrainedLLMPolicy(args.model)
 
+    print("Running Train-set evaluation...")
     results = []
-    for _ in range(args.episodes):
+    for i in range(args.episodes):
+        print(f"  Episode {i+1}/{args.episodes}")
         results.append(run_episode(args.base_url, policy, args.max_steps, reset_path="/reset"))
 
-    rewards = [r["reward"] for r in results]
-    discovered = [bool((r.get("reward_breakdown") or {}).get("fraud_discovered")) for r in results]
-    summary = {
-        "episodes": args.episodes,
-        "mean_reward": round(mean(rewards), 4) if rewards else 0.0,
-        "discovery_rate": round((sum(1 for x in discovered if x) / max(1, len(discovered))) * 100, 2),
-        "max_reward": max(rewards) if rewards else 0.0,
-        "min_reward": min(rewards) if rewards else 0.0,
-    }
-
-    detailed_summary = summarize(results)
-
-    output = {
-        "summary": summary,
-        "detailed_summary": detailed_summary,
-        "results": results,
-    }
-
+    output = {"summary": summarize(results), "results": results}
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=2), encoding="utf-8")
 
+    print("\nRunning Held-out evaluation...")
     eval_results = []
-    for _ in range(args.eval_episodes):
+    for i in range(args.eval_episodes):
+        print(f"  Eval Episode {i+1}/{args.eval_episodes}")
         eval_results.append(run_episode(args.base_url, policy, args.max_steps, reset_path="/reset_eval"))
 
-    eval_output = {
-        "summary": summarize(eval_results),
-        "results": eval_results,
-    }
+    eval_output = {"summary": summarize(eval_results), "results": eval_results}
     eval_out_path = Path(args.eval_out)
     eval_out_path.parent.mkdir(parents=True, exist_ok=True)
     eval_out_path.write_text(json.dumps(eval_output, indent=2), encoding="utf-8")
 
-    print(json.dumps(output["detailed_summary"], indent=2))
-    print(f"Saved detailed rollout: {out_path}")
-    print(f"Saved held-out eval: {eval_out_path}")
-
+    print("\n=== FINAL RESULTS ===")
+    print(json.dumps(eval_output["summary"], indent=2))
 
 if __name__ == "__main__":
     main()
