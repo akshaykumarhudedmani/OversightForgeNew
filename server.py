@@ -17,11 +17,11 @@ sys.path.insert(0, "/app/environment")
 sys.path.insert(0, "/app/dashboard")
 
 from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse
 
 # Import both apps
 from environment.app.main import app as env_app
-from dashboard.app.main import app as dash_app
+from dashboard.app.main import app as dash_app, index as dashboard_index
 
 # Use the environment app as the base so all its routes work natively
 app = env_app
@@ -33,5 +33,5 @@ app.mount("/dashboard", dash_app)
 
 @app.get("/", response_class=HTMLResponse)
 def root():
-    """Root page — redirect to dashboard."""
-    return RedirectResponse(url="/dashboard", status_code=302)
+    """Root page — show the dashboard directly."""
+    return dashboard_index()
