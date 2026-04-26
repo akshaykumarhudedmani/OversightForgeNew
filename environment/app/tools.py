@@ -1,3 +1,4 @@
+import uuid
 from collections import deque
 from datetime import timedelta
 from typing import Any, Dict, List
@@ -5,6 +6,13 @@ from typing import Any, Dict, List
 from .db import db
 from .events import publish_event
 from .models import ToolResult
+
+def is_valid_uuid(val: str) -> bool:
+    try:
+        uuid.UUID(str(val))
+        return True
+    except ValueError:
+        return False
 
 
 class OversightTools:
@@ -20,7 +28,10 @@ class OversightTools:
         if fn is None:
             result = ToolResult(ok=False, error=f"Unknown tool: {tool}")
         else:
-            result = fn(episode_id=episode_id, **params)
+            try:
+                result = fn(episode_id=episode_id, **params)
+            except Exception as e:
+                result = ToolResult(ok=False, error=f"Tool execution failed: {type(e).__name__} - {str(e)}")
 
         self._history.append({"tool": tool, "params": params, "result": result.model_dump()})
         db.insert_audit(
@@ -41,6 +52,8 @@ class OversightTools:
         return result
 
     def trace_fund_flow(self, episode_id: str, account_id: str, depth: int = 3) -> ToolResult:
+        if not is_valid_uuid(account_id):
+            return ToolResult(ok=False, error="Invalid account_id format")
         depth = max(1, min(depth, 5))
         queue = deque([(account_id, 0)])
         edges = []
@@ -87,6 +100,8 @@ class OversightTools:
         return ToolResult(ok=True, data=data)
 
     def get_transaction_history(self, episode_id: str, account_id: str, days: int = 30) -> ToolResult:
+        if not is_valid_uuid(account_id):
+            return ToolResult(ok=False, error="Invalid account_id format")
         days = max(1, min(days, 365))
         rows = db.fetch_all(
             """
@@ -115,6 +130,8 @@ class OversightTools:
         return ToolResult(ok=True, data={"account_id": account_id, "days": days, "transactions": history})
 
     def cross_reference_accounts(self, episode_id: str, account_id_a: str, account_id_b: str) -> ToolResult:
+        if not is_valid_uuid(account_id_a) or not is_valid_uuid(account_id_b):
+            return ToolResult(ok=False, error="Invalid account_id format")
         row_a = db.fetch_one(
             "SELECT account_id, jurisdiction, is_beneficial_owner_verified, owner_name FROM accounts WHERE account_id = %s",
             (account_id_a,),
@@ -149,6 +166,8 @@ class OversightTools:
         )
 
     def flag_fraud(self, episode_id: str, transaction_id: str, violation_code: str, confidence: float = 0.5) -> ToolResult:
+        if not is_valid_uuid(transaction_id):
+            return ToolResult(ok=False, error="Invalid transaction_id format")
         tx = db.fetch_one(
             (
                 "SELECT tx_id, from_account, to_account, amount_usd "
@@ -178,6 +197,8 @@ class OversightTools:
         fund_flow_path: list[str],
         violation_explanation: str,
     ) -> ToolResult:
+        if not is_valid_uuid(transaction_id):
+            return ToolResult(ok=False, error="Invalid transaction_id format")
         report = {
             "episode_id": episode_id,
             "transaction_id": transaction_id,
