@@ -196,5 +196,8 @@ docker compose up --build
 *Themes: #1 Multi-Agent · #3.1 Professional Tasks · #4 Self-Improvement · Fleet AI Scalable Oversight Bonus*
 *Stack: OpenEnv · GRPO · Unsloth · PostgreSQL · FastAPI · Docker*
 
-**Team:** Vishruth M R's Team  
-**Team Members:** Vishruth M R (Team Leader), Akshay Kumar
+**Team:** Vishruth M R's Team 
+**Team Members:** - Vishruth M R (Team Leader) - https://github.com/wysh3
+-Akshay Kumar - https://github.com/akshaykumarhudedmani
+
+🤗
