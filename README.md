@@ -197,7 +197,7 @@ docker compose up --build
 *Stack: OpenEnv · GRPO · Unsloth · PostgreSQL · FastAPI · Docker*
 
 **Team:** Vishruth M R's Team 
-**Team Members:** - Vishruth M R (Team Leader) - https://github.com/wysh3
--Akshay Kumar - https://github.com/akshaykumarhudedmani
+**Team Members:** - Vishruth M R (Team Leader) - https://github.com/wysh3 and
+ Akshay Kumar - https://github.com/akshaykumarhudedmani .
 
 🤗
