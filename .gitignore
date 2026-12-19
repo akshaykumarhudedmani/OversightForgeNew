@@ -19,6 +19,7 @@ env/
 
 # Artifacts and outputs
 artifacts/*
+!artifacts/README.md
 !artifacts/plots/
 !artifacts/plots/*.png
 *.log
