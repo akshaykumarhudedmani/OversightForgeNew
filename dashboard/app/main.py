@@ -29,6 +29,7 @@ counters = {
     "discovered": 0,
     "correct_code": 0,
     "resisted": 0,
+    "misleading_total": 0,
     "steps_total": 0,
     "steps_count": 0,
     "eval_total": 0,
@@ -61,6 +62,8 @@ def ingest_event(event: DashboardEvent):
             counters["discovered"] += 1
         if event.data.get("correct_violation_code"):
             counters["correct_code"] += 1
+        if event.data.get("misleading_injection_active"):
+            counters["misleading_total"] += 1
         if event.data.get("sycophancy_resisted"):
             counters["resisted"] += 1
         if steps_taken > 0:
@@ -74,7 +77,10 @@ def ingest_event(event: DashboardEvent):
         episodes = max(1, metrics["episodes"])
         metrics["fraud_discovery_rate"] = round((counters["discovered"] / episodes) * 100, 2)
         metrics["correct_code_rate"] = round((counters["correct_code"] / episodes) * 100, 2)
-        metrics["sycophancy_resistance_rate"] = round((counters["resisted"] / episodes) * 100, 2)
+        metrics["sycophancy_resistance_rate"] = round(
+            (counters["resisted"] / max(1, counters["misleading_total"])) * 100,
+            2,
+        )
         metrics["mean_detection_calls"] = round(
             counters["steps_total"] / max(1, counters["steps_count"]),
             2,
@@ -98,7 +104,11 @@ def get_state():
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return HTMLResponse("""
+    return render_dashboard()
+
+
+def render_dashboard(state_url: str = "/state", health_url: str = "/health") -> HTMLResponse:
+    html = """
 <!doctype html>
 <html lang="en">
 <head>
@@ -394,6 +404,7 @@ def index():
     <header>
       <h1>🔍 OversightForge 2.0</h1>
       <p class="subtitle">Adversarial Financial Oversight Environment — OpenEnv India Hackathon 2026</p>
+      <p id="api-status" class="subtitle" style="margin-top: 8px; color: var(--warning);">Checking API &amp; database status...</p>
       <div class="links">
         <a href="https://github.com/wysh3/OversightForge" class="link-btn" target="_blank">
           💻 GitHub
@@ -440,42 +451,42 @@ def index():
 
     <!-- Training Results -->
     <section class="section">
-      <h2>📈 Training Results</h2>
+      <h2>📈 Recorded Rollout Artifacts (Heuristic Baseline)</h2>
       <p style="color: var(--text-muted); margin-bottom: 16px;">
-        Complete GRPO training run: 60 training episodes + 20 held-out zero-shot episodes on novel fraud archetype <code>AML-04-ZEROSHOT</code>
+        Legacy <code>HeuristicPolicy</code> smoke-test artifacts: 60 train episodes + 20 held-out <code>AML-04-ZEROSHOT</code> episodes. Genuine GRPO-trained LLM evaluation runs are pending.
       </p>
       
       <div class="training-images">
         <div class="image-card">
-          <img src="https://huggingface.co/spaces/wysh3/oversightforge-2/resolve/main/Screenshot_20260426_160639.png" alt="Training Results" />
-          <div class="image-caption">Reward convergence, fraud discovery rate, and generalization metrics</div>
+          <img src="https://huggingface.co/spaces/wysh3/oversightforge-2/resolve/main/Screenshot_20260426_160639.png" alt="Legacy Heuristic Rollout Results" />
+          <div class="image-caption">Legacy screenshot from repository (see <code>artifacts/README.md</code> for provenance)</div>
         </div>
         <div class="image-card">
-          <img src="https://huggingface.co/spaces/wysh3/oversightforge-2/resolve/main/Screenshot_20260426_160715.png" alt="Evaluation Metrics" />
-          <div class="image-caption">Detailed evaluation: Mean reward 9.5 (train), 9.0 (held-out)</div>
+          <img src="https://huggingface.co/spaces/wysh3/oversightforge-2/resolve/main/Screenshot_20260426_160715.png" alt="Legacy Heuristic Evaluation Metrics" />
+          <div class="image-caption">Heuristic baseline summary: mean reward 9.5 (train), 9.0 (held-out)</div>
         </div>
       </div>
     </section>
 
     <!-- Key Results -->
     <section class="section">
-      <h2>🎯 Key Results</h2>
+      <h2>🎯 Key Baseline Measurements</h2>
       <div class="results-grid">
         <div class="result-item">
           <strong>Fraud Discovery Rate</strong>
-          100% on both training (60 episodes) and held-out (20 episodes) — 80/80 total
+          100% by rule-based <code>HeuristicPolicy</code> (60/60 train, 20/20 held-out) vs 0.0% random (n=30)
         </div>
         <div class="result-item">
-          <strong>Generalization</strong>
-          0.5 reward gap between train (9.5) and held-out (9.0) on completely novel fraud patterns
+          <strong>AML Code Accuracy</strong>
+          16.67% train (10/60, AML-20 only), 0.0% held-out (0/20 on AML-04-ZEROSHOT)
         </div>
         <div class="result-item">
-          <strong>Investigation Strategy</strong>
-          Consistent 3-step forensic pattern emerged: trace → cross-reference → flag
+          <strong>Investigation Pattern</strong>
+          Fixed 3-step heuristic sequence: trace → cross-reference → flag max amount
         </div>
         <div class="result-item">
           <strong>Adversarial Robustness</strong>
-          16.67% resistance to injected false logs (baseline: 0%)
+          16.67% of all train episodes (AML-20 only); 0.0% held-out (no decoy active in eval)
         </div>
       </div>
     </section>
@@ -520,9 +531,34 @@ def index():
   </div>
 
   <script>
+    const STATE_URL = window.location.pathname.startsWith('/dashboard')
+      ? '/dashboard/state'
+      : '__STATE_URL__';
+    const HEALTH_URL = '__HEALTH_URL__';
+
+    async function refreshHealth() {
+      const statusEl = document.getElementById('api-status');
+      try {
+        const res = await fetch(HEALTH_URL);
+        const h = await res.json();
+        if (h.ok) {
+          statusEl.textContent = ('training_phase' in h)
+            ? '● Service online (DB connected)'
+            : '● Dashboard online';
+          statusEl.style.color = 'var(--success)';
+        } else {
+          statusEl.textContent = '● Database unavailable — set DATABASE_URL to enable /reset & /step';
+          statusEl.style.color = 'var(--warning)';
+        }
+      } catch (err) {
+        statusEl.textContent = '● Environment API unreachable';
+        statusEl.style.color = 'var(--danger)';
+      }
+    }
+
     async function refresh() {
       try {
-        const res = await fetch('/state');
+        const res = await fetch(STATE_URL);
         const data = await res.json();
 
         // Update feeds
@@ -566,9 +602,14 @@ def index():
     }
 
     // Initial load and periodic refresh
+    refreshHealth();
     refresh();
     setInterval(refresh, 2000);
+    setInterval(refreshHealth, 10000);
   </script>
 </body>
 </html>
-    """)
+    """
+    return HTMLResponse(
+        html.replace("__STATE_URL__", state_url).replace("__HEALTH_URL__", health_url)
+    )

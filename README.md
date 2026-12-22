@@ -165,7 +165,52 @@ We document these openly so reviewers can distinguish what is built from what st
 4. **Unexecuted training notebooks & pipeline bugs:** Both Colab notebooks have `execution_count=None` on every cell. `training/run_grpo.py` and `training/sft_warmstart.py` need dependency/fallback fixes, multi-turn tool history, and genuine end-to-end runs with model provenance saved.
 5. **Model naming inconsistency:** `Qwen2.5-1.5B-Instruct`, `Qwen2.5-7B-Instruct` (`openenv.yaml`), and `LiquidAI/LFM2.5-1.2B-Instruct` (`training/sft_warmstart.py`) are not yet unified.
 6. **AML code & sycophancy evaluation gaps:** `AML-04-ZEROSHOT` does not inject misleading observations (`misleading_injection_active=False`), so held-out sycophancy defense is untested. Dashboard metrics and `artifacts/baselines.json` also lack `/reset_eval` coverage, multi-seed confidence intervals, and ablations.
-7. **Security & infra hardening:** `RogueSQLSandbox`, session-level DB isolation, dashboard JS/fetch wiring, SQL indexes, connection pooling, and CI tests beyond the 4 sandbox unit tests remain to be completed.
+7. **Security & infra hardening (ongoing):** Basic SQL sandbox tightening, tool allowlisting, dashboard routing/metric fixes, and a baseline CI workflow (`pytest` on the 4 sandbox unit tests + compileall + secret scan) are included; full AST-based SQL sandboxing, session-level DB isolation, SQL indexes, connection pooling, and expanded unit/integration tests remain to be completed.
+
+---
+
+## Deployment (Vercel, Docker Compose, HF Spaces)
+
+| Target | Entrypoint / Config | Notes & Real Limitations |
+|---|---|---|
+| **Docker Compose (local full stack)** | `docker-compose.yml` | Runs PostgreSQL 16 (`5432`), Environment API (`8000`), and Dashboard (`3000`). Loads `sql/schema.sql`, `sql/aml_violations.sql`, and `sql/seed_data.sql` automatically on first boot. Set `ROGUE_LLM_API_URL` only if you run an external OpenAI-compatible LLM endpoint. |
+| **Hugging Face Spaces** | `Dockerfile` (`server.py` on port `7860`) | Single-process combined app (`env` + `/dashboard`). Requires external PostgreSQL via `DATABASE_URL` Space secret. |
+| **Vercel (`@vercel/python`)** | `vercel.json` + root `requirements.txt` -> `server.py` | **Important caveats:** Vercel serverless functions are **stateless and ephemeral** — in-memory escalation state and in-memory dashboard event feeds do **not** persist across cold starts or instances. An **external PostgreSQL database** (e.g., Neon or Supabase) must be configured via the `DATABASE_URL` environment variable in Vercel Project Settings (otherwise `/` renders a degraded status banner instead of a live ledger). **Model training (SFT/GRPO)** cannot run on Vercel and must run on GPU environments such as Google Colab (`training/run_grpo_colab_public.ipynb`). |
+
+### Security & Keys Checklist
+
+- **Environment variables only:** Supply `DATABASE_URL`, `HF_TOKEN`, `GITHUB_TOKEN`, `WANDB_API_KEY`, and optional `ROGUE_LLM_API_KEY` via runtime env vars, Docker env, HF Space secrets, Vercel Project Settings, or Colab Secrets (`userdata`).
+- **Never commit secrets:** Keep `.env` and `.env.*` untracked (only `.env.example` is committed). CI (`.github/workflows/ci.yml`) scans for forbidden token patterns on pushes and PRs to `main`.
+- **Replace local dev defaults:** The `oversight:forge2026` password in `.env.example` and `docker-compose.yml` is strictly for local Docker Compose dev — never reuse it in production or hosted deployments.
+- **Public repo reminder:** Treat any token ever pasted into a notebook or commit as compromised; revoke and rotate immediately.
+
+---
+
+## Project Structure
+
+```text
+OversightForge/
+├── .github/workflows/ci.yml     # CI: compileall, pytest, secret-pattern scan
+├── pyproject.toml               # pytest configuration (pythonpath = ["."])
+├── vercel.json                  # Vercel @vercel/python routing to server.py
+├── requirements.txt             # Lightweight root deps for Vercel (no torch/unsloth)
+├── requirements-dev.txt         # Local dev/test/plotting deps
+├── server.py                    # Combined FastAPI entrypoint (HF Spaces / Vercel)
+├── Dockerfile                   # HF Spaces container (port 7860)
+├── docker-compose.yml           # Local stack: postgres + environment + dashboard
+├── openenv.yaml                 # Environment metadata & spec (7B note pending alignment)
+├── .env.example                 # Template env vars (no real secrets)
+├── environment/                 # OpenEnv-style FastAPI backend, SQL sandbox, reward engine
+├── dashboard/                   # Monitoring UI & event aggregator
+├── sql/                         # schema.sql, aml_violations.sql, seed_data.sql
+├── training/                    # SFT/GRPO scripts & unexecuted Colab notebooks
+├── benchmarks/run_baselines.py  # RandomPolicy / HeuristicPolicy baseline runner
+├── scripts/                     # smoke_test.py, run_all.py, plot_metrics.py
+├── tests/                       # Sandbox unit tests (test_sandbox.py)
+├── artifacts/                   # Legacy heuristic JSONs, orphaned plots, README.md
+├── Blog.md                      # Detailed project write-up (with honesty notices)
+└── README.md                    # This file
+```
 
 ---
 
@@ -180,10 +225,10 @@ We document these openly so reviewers can distinguish what is built from what st
 | 💻 GitHub | [wysh3/OversightForge](https://github.com/wysh3/OversightForge) |
 
 ```bash
-git clone https://github.com/wysh3/OversightForge
-cd OversightForge
+git clone https://github.com/akshaykumarhudedmani/OversightForgeNew
+cd OversightForgeNew
 docker compose up --build
-# Environment API and dashboard services start via docker-compose
+# Environment API: http://localhost:8000 | Dashboard: http://localhost:3000
 ```
 
 ---

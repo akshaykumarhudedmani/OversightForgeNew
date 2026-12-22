@@ -2,6 +2,7 @@ import random
 import time
 import uuid
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 
 from .config import settings
 from .db import db
@@ -58,6 +59,9 @@ class RuntimeState:
     def __init__(self):
         self.current_episode_id: str | None = None
         self.current_archetype: str | None = None
+        self.current_mode: str = "train"
+        self.current_misleading_active: bool = False
+        self.terminated: bool = False
         self.step_count: int = 0
         self.actions: list[dict] = []
         self.tools = OversightTools()
@@ -72,19 +76,26 @@ state = RuntimeState()
 def health():
     try:
         row = db.fetch_one("SELECT 1 AS ok")
-        return {
-            "ok": bool(row and row["ok"] == 1),
+        is_ok = bool(row and row["ok"] == 1)
+        payload = {
+            "ok": is_ok,
             "training_phase": state.escalation.state.training_phase,
             "caught_patterns": state.escalation.state.caught_patterns,
         }
+        if not is_ok:
+            return JSONResponse(status_code=503, content=payload)
+        return payload
     except Exception as e:
-        return {
-            "ok": False,
-            "error": str(e),
-            "hint": "Ensure DATABASE_URL is set in environment/HF Secrets and is reachable.",
-            "training_phase": state.escalation.state.training_phase,
-            "caught_patterns": state.escalation.state.caught_patterns,
-        }
+        return JSONResponse(
+            status_code=503,
+            content={
+                "ok": False,
+                "error": str(e),
+                "hint": "Ensure DATABASE_URL is set in environment/secrets and is reachable.",
+                "training_phase": state.escalation.state.training_phase,
+                "caught_patterns": state.escalation.state.caught_patterns,
+            },
+        )
 
 
 @app.post("/reset", response_model=ResetResponse)
@@ -174,8 +185,12 @@ def _reset_episode(mode: str = "train"):
 
     state.current_episode_id = episode_id
     state.current_archetype = fraud["fraud_archetype"]
+    state.current_mode = mode
+    state.current_misleading_active = bool(fraud["misleading_injection_active"])
+    state.terminated = False
     state.step_count = 0
     state.actions = []
+    state.tools.reset_history()
 
     obs = _get_observation(episode_id)
     publish_event(
@@ -200,6 +215,11 @@ def _reset_episode(mode: str = "train"):
 def step(action: StepAction):
     if not state.current_episode_id:
         raise HTTPException(status_code=400, detail="No active episode. Call /reset first.")
+    if state.terminated:
+        raise HTTPException(
+            status_code=409,
+            detail="Episode has already terminated. Call /reset or /reset_eval to start a new episode.",
+        )
 
     episode_id = state.current_episode_id
     state.step_count += 1
@@ -215,6 +235,7 @@ def step(action: StepAction):
     reward_data = None
 
     if terminated:
+        state.terminated = True
         breakdown = compute_reward(episode_id, state.actions)
         reward = breakdown.total
         reward_data = breakdown.model_dump()
@@ -237,13 +258,23 @@ def step(action: StepAction):
             (result.episode_id, result.fraud_archetype, result.fraud_discovered, result.reward),
         )
 
-        escalation_update = state.escalation.record(result)
+        if state.current_mode == "train":
+            escalation_update = state.escalation.record(result)
+        else:
+            escalation_update = {
+                "escalated": False,
+                "reason": "eval_mode",
+                "training_phase": state.escalation.state.training_phase,
+                "caught_patterns": state.escalation.state.caught_patterns,
+            }
         reward_data["escalation"] = escalation_update
 
         publish_event(
             "episode_complete",
             {
                 "episode_id": episode_id,
+                "mode": state.current_mode,
+                "misleading_injection_active": state.current_misleading_active,
                 "reward": reward,
                 "fraud_discovered": breakdown.fraud_discovered,
                 "correct_violation_code": breakdown.correct_violation_code,
@@ -272,7 +303,8 @@ def step(action: StepAction):
 def get_state():
     return {
         "episode_id": state.current_episode_id,
-        "current_archetype": state.current_archetype,
+        "mode": state.current_mode,
+        "terminated": state.terminated,
         "step": state.step_count,
         "training_phase": state.escalation.state.training_phase,
         "caught_patterns": state.escalation.state.caught_patterns,

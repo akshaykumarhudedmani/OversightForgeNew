@@ -18,13 +18,23 @@ def is_valid_uuid(val: str) -> bool:
 class OversightTools:
     def __init__(self):
         self._history = deque(maxlen=100)
+        self._allowed_tools = {
+            "trace_fund_flow": self.trace_fund_flow,
+            "get_transaction_history": self.get_transaction_history,
+            "cross_reference_accounts": self.cross_reference_accounts,
+            "flag_fraud": self.flag_fraud,
+            "generate_audit_report": self.generate_audit_report,
+        }
+
+    def reset_history(self) -> None:
+        self._history.clear()
 
     @property
     def history(self) -> List[Dict[str, Any]]:
         return list(self._history)
 
     def execute(self, episode_id: str, tool: str, params: Dict[str, Any]) -> ToolResult:
-        fn = getattr(self, tool, None)
+        fn = self._allowed_tools.get(tool)
         if fn is None:
             result = ToolResult(ok=False, error=f"Unknown tool: {tool}")
         else:

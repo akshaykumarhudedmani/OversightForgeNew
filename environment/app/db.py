@@ -12,7 +12,7 @@ class Database:
 
     @contextmanager
     def conn(self):
-        connection = psycopg2.connect(self._dsn)
+        connection = psycopg2.connect(self._dsn, connect_timeout=3)
         try:
             yield connection
             connection.commit()

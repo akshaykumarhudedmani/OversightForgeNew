@@ -15,6 +15,7 @@ env/
 
 # Environment variables
 .env
+.env.*
 !.env.example
 
 # Artifacts and outputs
@@ -34,6 +35,27 @@ Thumbs.db
 
 # Docker/local volumes
 pgdata/
+
+# Deployment
+.vercel/
+
+# Packaging / coverage
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+
+# Model checkpoints & local training data
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+sft_data/
+sft_checkpoint/
+grpo_checkpoint/
+oversight_agent_grpo/
 
 # Nested repos / local scratch folders
 Meta X Scalar/
